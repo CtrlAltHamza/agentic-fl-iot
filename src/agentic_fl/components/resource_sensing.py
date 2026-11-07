@@ -45,3 +45,4 @@ class ResourceAwareSensing:
         norm_bw = min(1.0, c.bandwidth_mbps / 5.0)
         score = (c.battery * 0.5) + ((1.0 - c.dropout_prob) * 0.3) + (norm_bw * 0.2)
         return float(score)
+

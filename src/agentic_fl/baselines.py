@@ -68,3 +68,4 @@ class FedCSGreedySelector:
             compress=False,
             reasoning=f"Round {rnd}: FedCS greedy deadline packing ({len(selected)} fast clients within {self.deadline_s}s)."
         )
+

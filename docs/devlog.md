@@ -48,3 +48,4 @@
   Implemented a two-stage **Reflexion Verification Loop** in `src/agentic_fl/agent.py` using `tool_verify_hard_constraints`. If a proposed set violates battery thresholds, quota constraints, or duplicates, a structured feedback string is returned, triggering a verbal self-reflection step that automatically replaces the depleted node with a viable starved node before round dispatch.
 * **Measured Effect:**  
   Achieved a **100% constraint violation recovery rate** across all benchmark runs. Zero devices experienced complete battery exhaustion ($0.05$ cutoff) throughout 60 rounds, ensuring 100% fleet survival.
+

@@ -185,3 +185,4 @@ def tool_verify_hard_constraints(
         "violations": violations,
         "feedback": feedback
     }
+

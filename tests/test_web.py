@@ -33,3 +33,4 @@ def test_web_app_endpoints():
     assert "clients" in data
 
     server.shutdown()
+

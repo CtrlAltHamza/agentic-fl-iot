@@ -27,3 +27,4 @@
     "remedy_for_future": "Introduce sliding-window exponential moving average (EMA) channel tracking and dynamic deadline cutoffs."
   }
 }
+

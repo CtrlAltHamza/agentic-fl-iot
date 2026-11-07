@@ -207,3 +207,4 @@ class AgenticFLController:
             path = os.path.join(directory, f"trajectory_round_{traj.round:02d}.json")
             with open(path, "w") as f:
                 json.dump(traj.to_dict(), f, indent=2)
+

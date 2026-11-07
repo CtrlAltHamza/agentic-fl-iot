@@ -57,3 +57,4 @@ class AdaptiveBudgeting:
         # Compress if majority of selected nodes are on constrained uplink (< 1.0 Mbps)
         compress = (low_bw_count / max(1, len(selected_cids))) >= 0.5
         return client_epochs, compress
+
