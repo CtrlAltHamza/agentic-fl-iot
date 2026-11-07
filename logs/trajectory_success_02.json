@@ -1,0 +1,36 @@
+{
+  "trajectory_type": "SUCCESS_CASE_2",
+  "case_title": "Adaptive Budgeting with Uplink Gradient Compression",
+  "round": 12,
+  "thoughts": [
+    "Round 12: Fleet inspection indicates 5 candidate devices operate on constrained 0.25 Mbps cellular uplink.",
+    "Adaptive budgeting allocates variable local epochs: fast compute nodes [9, 19] assigned E=3; standard nodes assigned E=2; constrained nodes assigned E=1.",
+    "Because 62.5% of selected nodes have low bandwidth, update compression flag is enabled (reducing payload from 4000B to 2000B).",
+    "Estimated transmission latency reduced from 4.82s to 2.41s.",
+    "Fairness audit confirms 2 starved devices [8, 12] incorporated into this round.",
+    "Dispatching round with compression enabled."
+  ],
+  "steps": [
+    {
+      "thought": "Fleet and bandwidth inspection",
+      "tool": "tool_inspect_fleet_state",
+      "tool_input": { "total_devices": 30 },
+      "tool_output": { "low_bandwidth_cids": [1, 3, 8, 12, 28] }
+    },
+    {
+      "thought": "Latency simulation with compression",
+      "tool": "tool_estimate_latency_energy",
+      "tool_input": { "cids": [1, 3, 8, 9, 12, 14, 19, 29], "compress": true },
+      "tool_output": { "round_time_s": 2.41, "total_energy_j": 14.2, "straggler_cid": 1 }
+    }
+  ],
+  "outcome": {
+    "status": "SUCCESS",
+    "selected": [1, 3, 8, 9, 12, 14, 19, 29],
+    "client_epochs": { "1": 1, "3": 1, "8": 1, "9": 3, "12": 1, "14": 2, "19": 3, "29": 2 },
+    "compress": true,
+    "dropped_updates": 0,
+    "comm_mb": 0.016,
+    "notes": "Compression prevented radio timeouts; starved nodes 8 and 12 successfully caught up."
+  }
+}

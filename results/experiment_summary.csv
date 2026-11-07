@@ -1,0 +1,4 @@
+System,Accuracy_Mean,Accuracy_Std,Comm_MB_Mean,Energy_J_Mean,Energy_J_Std,Drops_Mean,Jains_Index_Mean
+FedAvg (Baseline),0.5369,0.0139,0.3959,279.16,33.65,63.3,0.951
+FedCS (Base Paper),0.3869,0.0449,0.3873,42.76,13.00,70.7,0.267
+Agentic FL (Proposed),0.5189,0.0229,0.3791,451.67,42.81,35.3,0.794

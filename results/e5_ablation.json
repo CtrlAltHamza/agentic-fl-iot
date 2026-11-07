@@ -1,0 +1,90 @@
+{
+  "Full Proposed System": {
+    "final_accuracy": {
+      "mean": 0.5327777777777778,
+      "std": 0.013076224773266492
+    },
+    "total_comm_mb": {
+      "mean": 0.2653839999999999,
+      "std": 0.022683560214393078
+    },
+    "total_energy_j": {
+      "mean": 313.47115541333324,
+      "std": 33.10267615922543
+    },
+    "total_dropped_updates": {
+      "mean": 25.333333333333332,
+      "std": 7.586537784494029
+    },
+    "jains_fairness_index": {
+      "mean": 0.7878290821994689,
+      "std": 0.06617847162153571
+    }
+  },
+  "w/o Resource Sensing (Gap 1)": {
+    "final_accuracy": {
+      "mean": 0.545,
+      "std": 0.014060056372048633
+    },
+    "total_comm_mb": {
+      "mean": 0.24872399999999995,
+      "std": 0.015113620876547074
+    },
+    "total_energy_j": {
+      "mean": 328.73070293333336,
+      "std": 13.545669252502691
+    },
+    "total_dropped_updates": {
+      "mean": 43.0,
+      "std": 11.343133018115703
+    },
+    "jains_fairness_index": {
+      "mean": 0.9974554707379135,
+      "std": 0.0
+    }
+  },
+  "w/o Adaptive Budgeting (Gap 2)": {
+    "final_accuracy": {
+      "mean": 0.5305555555555556,
+      "std": 0.003424674446093907
+    },
+    "total_comm_mb": {
+      "mean": 0.300664,
+      "std": 0.008278535136121557
+    },
+    "total_energy_j": {
+      "mean": 190.5471210666667,
+      "std": 28.310503742008734
+    },
+    "total_dropped_updates": {
+      "mean": 24.333333333333332,
+      "std": 7.039570693980958
+    },
+    "jains_fairness_index": {
+      "mean": 0.7885046834380081,
+      "std": 0.06651551649749461
+    }
+  },
+  "w/o Reflective Guardrail (Gap 3)": {
+    "final_accuracy": {
+      "mean": 0.4436111111111111,
+      "std": 0.02752383927425574
+    },
+    "total_comm_mb": {
+      "mean": 0.3112479999999999,
+      "std": 0.0030866110866125634
+    },
+    "total_energy_j": {
+      "mean": 247.06484480000003,
+      "std": 111.28643690132522
+    },
+    "total_dropped_updates": {
+      "mean": 15.333333333333334,
+      "std": 2.6246692913372702
+    },
+    "jains_fairness_index": {
+      "mean": 0.2768518832321227,
+      "std": 0.007602114169686955
+    }
+  }
+}

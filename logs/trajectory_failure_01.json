@@ -1,0 +1,29 @@
+{
+  "trajectory_type": "FAILURE_CASE_1",
+  "failure_category": "F1: Straggler Latency Overrun",
+  "case_title": "Stochastic Uplink Throttling Exceeding Round Budget",
+  "round": 19,
+  "thoughts": [
+    "Round 19: Candidate set [0, 4, 7, 10, 15, 18, 22, 28] selected based on high data diversity.",
+    "Tool estimate projected round time of 3.12s based on nominal 1.0 Mbps uplink for Client 7.",
+    "During execution, Client 7 experienced severe packet degradation, taking 7.45s to complete upload.",
+    "Coordinator was delayed waiting for Client 7, resulting in a 138% latency overrun for this round."
+  ],
+  "steps": [
+    {
+      "thought": "Initial latency estimation",
+      "tool": "tool_estimate_latency_energy",
+      "tool_input": { "cids": [0, 4, 7, 10, 15, 18, 22, 28] },
+      "tool_output": { "projected_round_time_s": 3.12, "straggler_cid": 7 }
+    }
+  ],
+  "outcome": {
+    "status": "PARTIAL_FAILURE",
+    "projected_latency_s": 3.12,
+    "actual_latency_s": 7.45,
+    "error_delta_s": 4.33,
+    "dropped_updates": 0,
+    "root_cause": "Nominal bandwidth model failed to anticipate transient wireless channel degradation on Client 7.",
+    "remedy_for_future": "Introduce sliding-window exponential moving average (EMA) channel tracking and dynamic deadline cutoffs."
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "gap_1_resilience": {
+    "baseline_drops_mean": 44.0,
+    "baseline_drops_std": 16.08311744241976,
+    "proposed_drops_mean": 25.333333333333332,
+    "proposed_drops_std": 7.586537784494029,
+    "drop_reduction_pct": 42.42424242424243,
+    "baseline_energy_mean": 197.95335232000002,
+    "proposed_energy_mean": 313.47115541333324
+  },
+  "gap_2_adaptive_budgeting": {
+    "0.05": {
+      "static_acc_mean": 0.4991666666666667,
+      "adaptive_acc_mean": 0.4761111111111111,
+      "accuracy_gain_pct": -2.3055555555555607
+    },
+    "0.1": {
+      "static_acc_mean": 0.5305555555555556,
+      "adaptive_acc_mean": 0.5327777777777778,
+      "accuracy_gain_pct": 0.22222222222222365
+    },
+    "0.3": {
+      "static_acc_mean": 0.5552777777777778,
+      "adaptive_acc_mean": 0.5497222222222223,
+      "accuracy_gain_pct": -0.5555555555555425
+    }
+  },
+  "gap_3_fairness": {
+    "fedcs_jains_mean": 0.26666666666666666,
+    "agent_jains_mean": 0.7878290821994689,
+    "fedcs_exhausted_mean": 0.0,
+    "agent_exhausted_mean": 0.0
+  }
+}

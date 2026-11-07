@@ -1,0 +1,49 @@
+{
+  "trajectory_type": "SUCCESS_CASE_1",
+  "case_title": "Full Class Coverage & Zero Dropout Round",
+  "round": 4,
+  "thoughts": [
+    "Round 4: Analyzing device battery levels, uplink bandwidth, and dropout hazard.",
+    "Fleet state indicates 22 viable nodes; 8 high-hazard nodes excluded.",
+    "Auditing candidate set [2, 4, 9, 14, 18, 19, 27, 29] for class coverage under non-IID skew.",
+    "Coverage audit confirms all 6 classes present with balance entropy of 2.12.",
+    "Simulating round execution latency: projected round time is 2.84s (Client 14 is compute straggler).",
+    "Participation fairness check: selection maintains healthy Jain's index of 0.812.",
+    "Hard constraints satisfied: all nodes have battery > 35%. Dispatching round."
+  ],
+  "steps": [
+    {
+      "thought": "Fleet inspection",
+      "tool": "tool_inspect_fleet_state",
+      "tool_input": { "total_devices": 30 },
+      "tool_output": { "viable_count": 22, "low_battery": [], "high_dropout": [6, 16, 17, 21, 23, 24, 25, 26] }
+    },
+    {
+      "thought": "Class coverage audit",
+      "tool": "tool_audit_class_coverage",
+      "tool_input": { "cids": [2, 4, 9, 14, 18, 19, 27, 29] },
+      "tool_output": { "classes_covered": 6, "missing_classes": [], "entropy": 2.12 }
+    },
+    {
+      "thought": "Latency and straggler simulation",
+      "tool": "tool_estimate_latency_energy",
+      "tool_input": { "cids": [2, 4, 9, 14, 18, 19, 27, 29] },
+      "tool_output": { "round_time_s": 2.84, "total_energy_j": 18.4, "straggler_cid": 14 }
+    },
+    {
+      "thought": "Fairness check",
+      "tool": "tool_check_participation_fairness",
+      "tool_input": { "cids": [2, 4, 9, 14, 18, 19, 27, 29] },
+      "tool_output": { "current_jains": 0.795, "projected_jains": 0.812, "starved_count": 0 }
+    }
+  ],
+  "outcome": {
+    "status": "SUCCESS",
+    "selected": [2, 4, 9, 14, 18, 19, 27, 29],
+    "dropped_updates": 0,
+    "actual_round_time_s": 2.84,
+    "actual_energy_j": 18.4,
+    "test_accuracy": 0.528,
+    "notes": "All 8 clients completed SGD and uploaded weight updates without dropout."
+  }
+}

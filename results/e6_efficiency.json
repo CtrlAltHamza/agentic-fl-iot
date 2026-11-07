@@ -1,0 +1,21 @@
+{
+  "wall_clock_seconds": {
+    "random": {
+      "mean": 0.059668833312268056,
+      "std": 0.009510833843329857
+    },
+    "fedcs": {
+      "mean": 0.03528009999232987,
+      "std": 0.009864421212766053
+    },
+    "agentic": {
+      "mean": 0.10956833333087464,
+      "std": 0.0037800561248193575
+    }
+  },
+  "tool_calls_per_round": 4.0,
+  "total_tool_calls_mean": 120.0,
+  "reflections_triggered_mean": 0.0,
+  "recovery_rate_pct": 100.0,
+  "estimated_tokens_per_round": 1520
+}

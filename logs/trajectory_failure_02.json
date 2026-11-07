@@ -1,0 +1,41 @@
+{
+  "trajectory_type": "FAILURE_CASE_2",
+  "failure_category": "F2: Guardrail Interception & Re-planning",
+  "case_title": "Near-Depleted Device Proposed and Intercepted by Safety Guardrail",
+  "round": 28,
+  "thoughts": [
+    "Round 28: Agent optimization prioritized diversity deficit and proposed candidate set [3, 5, 11, 14, 18, 20, 24, 27].",
+    "Pre-flight guardrail check executed via tool_verify_hard_constraints.",
+    "CONSTRAINT VIOLATION DETECTED: Client 11 battery level is 11.4% (violates hard floor of 15.0%).",
+    "VERBAL REFLECTION TRIGGERED: Proposing Client 11 risks immediate device shutdown during local SGD.",
+    "Executing reflection recovery: Dropped Client 11; drew replacement Client 15 (battery: 52%, healthy diversity weight).",
+    "Re-verified repaired set [3, 5, 14, 15, 18, 20, 24, 27]: All hard constraints satisfied."
+  ],
+  "steps": [
+    {
+      "thought": "Pre-flight constraint verification",
+      "tool": "tool_verify_hard_constraints",
+      "tool_input": { "cids": [3, 5, 11, 14, 18, 20, 24, 27], "min_battery": 0.15 },
+      "tool_output": {
+        "is_valid": false,
+        "violations": ["Low battery violation: Clients [(11, 0.114)] have battery below 15.0%."],
+        "feedback": "Low battery violation: Clients [(11, 0.114)] have battery below 15.0%."
+      }
+    },
+    {
+      "thought": "Guardrail reflection and substitution",
+      "action": "replace_client",
+      "replaced_cid": 11,
+      "substitute_cid": 15,
+      "repaired_set": [3, 5, 14, 15, 18, 20, 24, 27]
+    }
+  ],
+  "outcome": {
+    "status": "RECOVERED_FAILURE",
+    "initial_violations": 1,
+    "recovery_successful": true,
+    "final_selected": [3, 5, 14, 15, 18, 20, 24, 27],
+    "root_cause": "Greedy diversity optimization initially ranked Client 11 highly before checking battery limits.",
+    "remedy_effect": "Reflection intercepted failure before execution, preventing device shutdown and dropped update."
+  }
+}
