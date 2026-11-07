@@ -144,7 +144,21 @@ python -m pytest -v
 
 ---
 
-## 7. Interactive CLI Console
+## 7. Interactive Interfaces
+
+### A. Web Application Dashboard (Recommended)
+Launch the zero-dependency browser frontend dashboard:
+```bash
+python run_web.py
+# Open http://127.0.0.1:8080 in your web browser
+```
+Features:
+- Live 30-device IoT fleet map showing real-time battery degradation and communication dropouts.
+- Real-time convergence and cost charts powered by Chart.js.
+- Live streaming Agent Reasoning terminal showing Thoughts, Tool Invocations, and Guardrail Reflections.
+- Dynamic ablation toggles for Gap 1, Gap 2, and Gap 3 components.
+
+### B. Interactive CLI Console
 Run live simulations with detailed terminal telemetry and agent thought traces:
 
 ```bash

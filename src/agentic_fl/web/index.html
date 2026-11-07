@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic FL for Resource-Constrained IoT — Live Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: #151d30;
+            --card-border: #232f48;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --accent-green: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-red: #ef4444;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+        
+        header { background: #111827; border-bottom: 1px solid var(--card-border); padding: 16px 28px; display: flex; justify-content: space-between; align-items: center; }
+        .logo-title h1 { font-size: 1.25rem; font-weight: 700; color: #fff; }
+        .logo-title p { font-size: 0.8rem; color: var(--text-muted); }
+        .badges { display: flex; gap: 8px; }
+        .badge { font-size: 0.75rem; padding: 4px 10px; border-radius: 9999px; font-weight: 600; text-transform: uppercase; }
+        .badge-blue { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+        .badge-green { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+
+        .container { display: grid; grid-template-columns: 320px 1fr; gap: 20px; padding: 20px 28px; flex: 1; }
+        
+        /* Control Panel */
+        .panel { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 16px; height: fit-content; }
+        .panel h2 { font-size: 1rem; font-weight: 600; border-bottom: 1px solid var(--card-border); padding-bottom: 10px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        label { font-size: 0.82rem; font-weight: 500; color: var(--text-muted); }
+        select, input[type="range"] { width: 100%; padding: 8px 12px; background: #0f172a; border: 1px solid var(--card-border); border-radius: 6px; color: #fff; font-size: 0.85rem; }
+        .range-val { font-size: 0.8rem; color: var(--accent); font-weight: 600; float: right; }
+        .checkbox-group { display: flex; flex-direction: column; gap: 8px; font-size: 0.82rem; }
+        .checkbox-item { display: flex; align-items: center; gap: 8px; }
+        .checkbox-item input { accent-color: var(--accent); }
+        
+        button.btn-primary { background: var(--accent); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; font-size: 0.9rem; }
+        button.btn-primary:hover { background: var(--accent-hover); }
+        button.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Main Dashboard Area */
+        .main-content { display: flex; flex-direction: column; gap: 20px; }
+        
+        /* Metric Cards */
+        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+        .metric-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+        .metric-card .title { font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+        .metric-card .value { font-size: 1.5rem; font-weight: 700; color: #fff; }
+        .metric-card .sub { font-size: 0.72rem; color: var(--accent-green); }
+
+        /* Charts & Trajectory */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .chart-box { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 16px; }
+        .chart-box h3 { font-size: 0.9rem; font-weight: 600; margin-bottom: 12px; color: var(--text-muted); }
+        .chart-wrapper { height: 220px; position: relative; }
+
+        /* Agent Terminal */
+        .terminal-box { background: #030712; border: 1px solid var(--card-border); border-radius: 12px; padding: 16px; font-family: 'Courier New', Courier, monospace; }
+        .terminal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid #1f2937; padding-bottom: 8px; }
+        .terminal-header span { font-size: 0.85rem; font-weight: 600; color: #10b981; }
+        .terminal-body { height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 0.78rem; line-height: 1.4; }
+        .log-thought { color: #60a5fa; }
+        .log-tool { color: #f59e0b; }
+        .log-refl { color: #f87171; font-weight: bold; background: rgba(239, 68, 68, 0.1); padding: 2px 4px; border-radius: 4px; }
+        .log-round { color: #10b981; font-weight: bold; }
+
+        /* Fleet Grid */
+        .fleet-container { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 16px; }
+        .fleet-container h3 { font-size: 0.9rem; font-weight: 600; margin-bottom: 12px; color: var(--text-muted); display: flex; justify-content: space-between; }
+        .fleet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(85px, 1fr)); gap: 10px; max-height: 250px; overflow-y: auto; padding-right: 4px; }
+        .device-card { background: #0f172a; border: 1px solid var(--card-border); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 4px; text-align: center; transition: 0.2s; }
+        .device-card.selected { border-color: var(--accent); background: rgba(59, 130, 246, 0.1); box-shadow: 0 0 8px rgba(59, 130, 246, 0.4); }
+        .device-card.dropped { border-color: var(--accent-red); opacity: 0.6; }
+        .dev-id { font-size: 0.75rem; font-weight: 700; }
+        .dev-battery-bar { height: 4px; background: #374151; border-radius: 2px; overflow: hidden; margin-top: 2px; }
+        .dev-battery-fill { height: 100%; background: var(--accent-green); }
+        .dev-meta { font-size: 0.65rem; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-title">
+            <h1>Agentic FL for Resource-Constrained IoT</h1>
+            <p>AI4015 Final Semester Project (Phase 2) — Live Orchestration Dashboard</p>
+        </div>
+        <div class="badges">
+            <span class="badge badge-blue">Group G3-08</span>
+            <span class="badge badge-green">Status: Live Engine</span>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Sidebar Controls -->
+        <div class="panel">
+            <h2>Simulation Controls</h2>
+            
+            <div class="form-group">
+                <label>FL Controller Strategy</label>
+                <select id="ctrlSelect">
+                    <option value="agentic" selected>Agentic FL (ReAct + Guardrails)</option>
+                    <option value="fedcs">FedCS (Greedy Deadline Heuristic)</option>
+                    <option value="random">FedAvg (Random Baseline)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Communication Rounds: <span class="range-val" id="roundsVal">15</span></label>
+                <input type="range" id="roundsInput" min="5" max="50" value="15" oninput="document.getElementById('roundsVal').innerText=this.value">
+            </div>
+
+            <div class="form-group">
+                <label>Clients per Round: <span class="range-val" id="perRoundVal">8</span></label>
+                <input type="range" id="perRoundInput" min="4" max="12" value="8" oninput="document.getElementById('perRoundVal').innerText=this.value">
+            </div>
+
+            <div class="form-group">
+                <label>Non-IID Skew (Dirichlet α): <span class="range-val" id="alphaVal">0.1</span></label>
+                <input type="range" id="alphaInput" min="0.05" max="1.0" step="0.05" value="0.1" oninput="document.getElementById('alphaVal').innerText=this.value">
+            </div>
+
+            <div class="form-group">
+                <label>Ablation / Gap Components</label>
+                <div class="checkbox-group">
+                    <label class="checkbox-item"><input type="checkbox" id="gap1Check" checked> Gap 1: Resource-Aware Sensing</label>
+                    <label class="checkbox-item"><input type="checkbox" id="gap2Check" checked> Gap 2: Adaptive Local Budgeting</label>
+                    <label class="checkbox-item"><input type="checkbox" id="gap3Check" checked> Gap 3: Reflective Memory Guardrail</label>
+                </div>
+            </div>
+
+            <button class="btn-primary" id="runBtn" onclick="runSimulation()">Start FL Simulation</button>
+        </div>
+
+        <!-- Main Workspace -->
+        <div class="main-content">
+            
+            <!-- Real-time Metric Cards -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <span class="title">Test Accuracy</span>
+                    <span class="value" id="metricAcc">-- %</span>
+                    <span class="sub" id="metricLoss">Loss: --</span>
+                </div>
+                <div class="metric-card">
+                    <span class="title">Cumulative Energy</span>
+                    <span class="value" id="metricEnergy">-- J</span>
+                    <span class="sub" id="metricComm">Comm: -- MB</span>
+                </div>
+                <div class="metric-card">
+                    <span class="title">Dropped Updates</span>
+                    <span class="value" id="metricDrops">--</span>
+                    <span class="sub" id="metricDropRate">Drop Rate: --%</span>
+                </div>
+                <div class="metric-card">
+                    <span class="title">Jain's Fairness Index</span>
+                    <span class="value" id="metricFairness">--</span>
+                    <span class="sub" id="metricExhausted">0 Exhausted Devices</span>
+                </div>
+            </div>
+
+            <!-- Charts: Accuracy & Latency -->
+            <div class="grid-2">
+                <div class="chart-box">
+                    <h3>Accuracy Convergence Curve</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="accChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-box">
+                    <h3>Energy & Round Duration</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="costChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Agent Reasoning & Trajectory Terminal -->
+            <div class="terminal-box">
+                <div class="terminal-header">
+                    <span>AGENT REASONING & TRAJECTORY FEED</span>
+                    <span id="terminalStatus" style="color: var(--text-muted); font-size: 0.75rem;">Idle</span>
+                </div>
+                <div class="terminal-body" id="terminalBody">
+                    <div style="color: #6b7280;">Ready to execute. Click "Start FL Simulation" to initiate autonomous ReAct loop.</div>
+                </div>
+            </div>
+
+            <!-- Edge IoT Fleet Status Grid -->
+            <div class="fleet-container">
+                <h3>
+                    <span>Simulated IoT Edge Fleet (30 Devices)</span>
+                    <span id="fleetLegend" style="font-size: 0.75rem; font-weight: normal; color: var(--text-muted);">Blue: Selected | Red: Dropped | Green: Battery Level</span>
+                </h3>
+                <div class="fleet-grid" id="fleetGrid">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let accChartInstance = null;
+        let costChartInstance = null;
+
+        // Init blank charts
+        window.onload = function() {
+            initCharts();
+            initFleetGrid(30);
+        };
+
+        function initCharts() {
+            const ctx1 = document.getElementById('accChart').getContext('2d');
+            accChartInstance = new Chart(ctx1, {
+                type: 'line',
+                data: { labels: [], datasets: [{ label: 'Test Accuracy (%)', data: [], borderColor: '#3b82f6', tension: 0.3, fill: true, backgroundColor: 'rgba(59, 130, 246, 0.1)' }] },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 70, grid: { color: '#1f2937' } }, x: { grid: { color: '#1f2937' } } }, plugins: { legend: { display: false } } }
+            });
+
+            const ctx2 = document.getElementById('costChart').getContext('2d');
+            costChartInstance = new Chart(ctx2, {
+                type: 'bar',
+                data: { labels: [], datasets: [{ label: 'Round Energy (J)', data: [], backgroundColor: '#10b981' }] },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { grid: { color: '#1f2937' } }, x: { grid: { color: '#1f2937' } } }, plugins: { legend: { display: false } } }
+            });
+        }
+
+        function initFleetGrid(count) {
+            const grid = document.getElementById('fleetGrid');
+            grid.innerHTML = '';
+            for (let i = 0; i < count; i++) {
+                const card = document.createElement('div');
+                card.className = 'device-card';
+                card.id = `dev-${i}`;
+                card.innerHTML = `
+                    <div class="dev-id">Dev #${i}</div>
+                    <div class="dev-battery-bar"><div class="dev-battery-fill" style="width: 100%"></div></div>
+                    <div class="dev-meta">100% Bat</div>
+                `;
+                grid.appendChild(card);
+            }
+        }
+
+        async function runSimulation() {
+            const btn = document.getElementById('runBtn');
+            btn.disabled = true;
+            btn.innerText = 'Running Simulation...';
+            document.getElementById('terminalStatus').innerText = 'Executing ReAct Cycles...';
+
+            const payload = {
+                controller: document.getElementById('ctrlSelect').value,
+                rounds: parseInt(document.getElementById('roundsInput').value),
+                per_round: parseInt(document.getElementById('perRoundInput').value),
+                alpha: parseFloat(document.getElementById('alphaInput').value),
+                enable_g1: document.getElementById('gap1Check').checked,
+                enable_g2: document.getElementById('gap2Check').checked,
+                enable_g3: document.getElementById('gap3Check').checked
+            };
+
+            const term = document.getElementById('terminalBody');
+            term.innerHTML = `<div class="log-round">== Initiating FL Task (${payload.controller.toUpperCase()}) across ${payload.rounds} rounds ==</div>`;
+
+            try {
+                const response = await fetch('/api/simulate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const res = await response.json();
+
+                // Animate round playback
+                accChartInstance.data.labels = [];
+                accChartInstance.data.datasets[0].data = [];
+                costChartInstance.data.labels = [];
+                costChartInstance.data.datasets[0].data = [];
+
+                for (let i = 0; i < res.history.length; i++) {
+                    const h = res.history[i];
+                    await new Promise(r => setTimeout(r, 120)); // animation step
+
+                    // Update metrics
+                    document.getElementById('metricAcc').innerText = `${(h.accuracy * 100).toFixed(1)}%`;
+                    document.getElementById('metricLoss').innerText = `Loss: ${h.loss.toFixed(3)}`;
+                    document.getElementById('metricEnergy').innerText = `${h.energy_j.toFixed(1)} J`;
+                    document.getElementById('metricComm').innerText = `Comm: ${h.comm_mb.toFixed(3)} MB`;
+                    document.getElementById('metricDrops').innerText = h.n_dropped;
+                    document.getElementById('metricFairness').innerText = h.fairness_index.toFixed(3);
+
+                    // Update charts
+                    accChartInstance.data.labels.push(`R${h.round}`);
+                    accChartInstance.data.datasets[0].data.push((h.accuracy * 100).toFixed(1));
+                    accChartInstance.update();
+
+                    costChartInstance.data.labels.push(`R${h.round}`);
+                    costChartInstance.data.datasets[0].data.push(h.energy_j.toFixed(1));
+                    costChartInstance.update();
+
+                    // Update terminal
+                    const rDiv = document.createElement('div');
+                    rDiv.className = 'log-round';
+                    rDiv.innerText = `[ROUND ${h.round}] Acc: ${(h.accuracy * 100).toFixed(1)}% | Selected: [${h.selected.join(', ')}] | Drops: ${h.n_dropped}`;
+                    term.appendChild(rDiv);
+
+                    if (h.trajectory && h.trajectory.thoughts) {
+                        for (let t of h.trajectory.thoughts) {
+                            const tDiv = document.createElement('div');
+                            tDiv.className = t.includes('GUARDRAIL') ? 'log-refl' : 'log-thought';
+                            tDiv.innerText = `  -> ${t}`;
+                            term.appendChild(tDiv);
+                        }
+                    }
+                    term.scrollTop = term.scrollHeight;
+
+                    // Update fleet grid
+                    updateFleetUI(res.clients, h.selected);
+                }
+
+                // Final Summary
+                document.getElementById('terminalStatus').innerText = 'Simulation Finished';
+                const doneDiv = document.createElement('div');
+                doneDiv.style.color = '#34d399';
+                doneDiv.style.fontWeight = 'bold';
+                doneDiv.innerText = `== Completed! Final Accuracy: ${(res.summary.final_accuracy * 100).toFixed(2)}% | Total Energy: ${res.summary.total_energy_j.toFixed(1)} J ==`;
+                term.appendChild(doneDiv);
+
+            } catch (err) {
+                console.error(err);
+                term.innerHTML += `<div style="color: var(--accent-red)">Error running simulation: ${err.message}</div>`;
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Start FL Simulation';
+            }
+        }
+
+        function updateFleetUI(clients, selectedIds) {
+            clients.forEach(c => {
+                const el = document.getElementById(`dev-${c.cid}`);
+                if (!el) return;
+                const isSelected = selectedIds.includes(c.cid);
+                el.className = 'device-card' + (isSelected ? ' selected' : '');
+                
+                const pct = Math.max(0, Math.round(c.battery * 100));
+                const fill = el.querySelector('.dev-battery-fill');
+                fill.style.width = `${pct}%`;
+                fill.style.backgroundColor = pct < 20 ? '#ef4444' : pct < 50 ? '#f59e0b' : '#10b981';
+
+                el.querySelector('.dev-meta').innerText = `${pct}% Bat | ${c.bandwidth_mbps}M`;
+            });
+        }
+    </script>
+</body>
+</html>
