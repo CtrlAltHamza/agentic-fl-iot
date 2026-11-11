@@ -3,1625 +3,619 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Agentic FL for Resource-Constrained IoT — Autonomous Edge Field Simulator</title>
-  <meta name="description" content="Autonomous ReAct agent orchestrating federated learning across 30 resource-constrained IoT edge devices with reflective guardrails.">
+  <title>Agentic FL for Resource-Constrained IoT — Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-    }
-  }
-  </script>
-
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --bg: #f1fbfa;
-      --bg2: #e3f4f3;
-      --ink: #0e3a3d;
-      --mid: #5d8284;
-      --faint: #9dbcbc;
-      --line: #d3e8e7;
-      --coral: #ff5a3c;
-      --teal: #0f9d8a;
-      --aqua: #46c9bf;
-      --card: rgba(255, 255, 255, 0.76);
-      --card-border: rgba(255, 255, 255, 0.9);
-      --shadow: 0 .4rem 2rem rgba(40, 110, 110, 0.08);
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #222633;
+      --border: #2d3140;
+      --text: #e8eaed;
+      --text2: #9aa0b0;
+      --accent: #4f8ff7;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --teal: #2dd4bf;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { font-size: min(.78125vw, 1.3889vh); }
-    html, body { height: 100%; overflow: hidden; background: var(--bg); }
     body {
-      font-family: 'JetBrains Mono', ui-monospace, monospace;
-      color: var(--ink);
-      -webkit-font-smoothing: antialiased;
-      user-select: none;
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
     }
-    .page {
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(90% 80% at 50% 42%, #fafefd 0%, var(--bg) 55%, var(--bg2) 100%);
-    }
-    #gl {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      cursor: grab;
-      touch-action: none;
-    }
-    #gl.drag { cursor: grabbing; }
-    #leaders {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
-    #leaders line { stroke: var(--coral); stroke-width: 1; stroke-dasharray: 2 2; }
-    #leaders circle { fill: var(--coral); }
-    .tag {
-      position: absolute;
-      left: 0;
-      top: 0;
-      pointer-events: none;
-      font-size: .8rem;
-      font-weight: 600;
-      letter-spacing: .12em;
-      white-space: nowrap;
-      will-change: transform;
-      transition: opacity .25s;
-    }
-    .tag b {
-      display: inline-block;
-      width: .55rem;
-      height: .55rem;
-      background: var(--coral);
-      margin-right: .5rem;
-    }
-    .tag i {
-      display: block;
-      font-style: normal;
-      font-weight: 400;
-      font-size: .66rem;
-      color: var(--mid);
-      margin-top: .2rem;
-      padding-left: 1.05rem;
-    }
-    .hud {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-    .hud button, .hud .card, .logcard, .hud select, .hud input {
-      pointer-events: auto;
-    }
-    .logo {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 13.8rem;
-      height: 7rem;
-      background: var(--coral);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      gap: 1.1rem;
-      padding-left: 1.8rem;
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: .12em;
-      box-shadow: 0 .4rem 1.5rem rgba(255, 90, 60, 0.25);
-    }
-    .logo svg { width: 3.2rem; height: 3.2rem; }
-    .head {
-      position: absolute;
-      left: 15.5rem;
-      top: 1.4rem;
-    }
-    .head .k {
-      font-size: .7rem;
-      letter-spacing: .2em;
-      color: var(--mid);
-      font-weight: 500;
-    }
-    .head h1 {
-      font: 800 2.6rem/1.05 Inter, -apple-system, sans-serif;
-      letter-spacing: -.02em;
-      margin: .4rem 0 .5rem;
-      color: var(--ink);
-    }
-    .head h1 em {
-      font-style: normal;
-      color: var(--coral);
-      font-weight: 700;
-      margin-left: .3rem;
-    }
-    .head .s {
-      font-size: .8rem;
-      letter-spacing: .16em;
-      color: var(--mid);
-    }
-    .load {
-      position: absolute;
-      left: 56.5rem;
-      top: 1.6rem;
-      width: 26rem;
-    }
-    .load .row {
-      display: flex;
-      justify-content: space-between;
-      font-size: .72rem;
-      letter-spacing: .14em;
-      color: var(--mid);
-    }
-    .load .row b {
-      color: var(--ink);
-      font-weight: 600;
-    }
-    #loadbar {
-      display: flex;
-      gap: .15rem;
-      height: 1.35rem;
-      margin: .45rem 0 .35rem;
-    }
-    #loadbar i {
-      flex: 1;
-      background: var(--line);
-      border-radius: 1px;
-      transition: background 0.15s;
-    }
-    .load .row.m {
-      font-size: .6rem;
-      color: var(--faint);
-    }
-    .meta {
-      position: absolute;
-      right: 4.5rem;
-      top: 1.6rem;
-      display: flex;
-      gap: 2.4rem;
-    }
-    .meta div {
-      font-size: .7rem;
-      letter-spacing: .14em;
-      color: var(--mid);
-      border-left: 1px solid var(--line);
-      padding-left: 1rem;
-      min-width: 6.8rem;
-    }
-    .meta b {
-      display: block;
-      margin-top: .65rem;
-      font-size: .92rem;
-      font-weight: 600;
-      color: var(--ink);
-      letter-spacing: .06em;
-      white-space: nowrap;
-    }
-    .dot {
-      display: inline-block;
-      width: .5rem;
-      height: .5rem;
-      border-radius: 50%;
-      background: var(--teal);
-      margin-right: .5rem;
-      vertical-align: middle;
-      box-shadow: 0 0 .5rem var(--teal);
-    }
-    .dot.hot {
-      background: var(--coral);
-      box-shadow: 0 0 .5rem var(--coral);
-    }
-    .plus {
-      position: absolute;
-      left: 51rem;
-      top: 6.6rem;
-      width: 27rem;
-      display: grid;
-      grid-template-columns: repeat(14, 1fr);
-      row-gap: .8rem;
-      color: var(--coral);
-      font-size: .9rem;
-      line-height: 1;
-      opacity: .5;
-    }
-    .rulelab {
-      position: absolute;
-      top: 8.8rem;
-      font-size: .68rem;
-      letter-spacing: .16em;
-      color: var(--faint);
-    }
-    .card {
-      position: absolute;
-      background: var(--card);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--card-border);
-      box-shadow: var(--shadow);
-      padding: .95rem 1.1rem;
-      border-radius: 4px;
-      overflow: hidden;
-    }
-    .ct {
+
+    /* ── Header ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: .82rem;
-      font-weight: 600;
-      letter-spacing: .14em;
     }
-    .ct span {
-      border-left: .26rem solid var(--coral);
-      padding-left: .55rem;
-      text-transform: uppercase;
+    .brand h1 { font-size: 1.1rem; font-weight: 700; }
+    .brand p { font-size: .75rem; color: var(--text2); margin-top: 2px; }
+    .badges { display: flex; gap: 8px; }
+    .badge {
+      font-size: .68rem; padding: 3px 10px; border-radius: 20px;
+      font-weight: 600; letter-spacing: .02em;
     }
-    .ct small {
-      font-size: .66rem;
-      color: var(--faint);
-      font-weight: 400;
-    }
-    .big {
-      font: 700 2.6rem/1 Inter, sans-serif;
-      letter-spacing: -.02em;
-    }
-    .big small {
-      font: 500 1.05rem Inter, sans-serif;
-      color: var(--mid);
-      margin-left: .2rem;
-    }
-    .tiny {
-      font-size: .64rem;
-      letter-spacing: .14em;
-      color: var(--mid);
-    }
-    .l { left: 2rem; }
-    .r { right: 2rem; }
+    .badge-blue { background: rgba(79,143,247,.15); color: var(--accent); border: 1px solid rgba(79,143,247,.3); }
+    .badge-green { background: rgba(52,211,153,.12); color: var(--green); border: 1px solid rgba(52,211,153,.3); }
 
-    /* Left Cards */
-    #cAcc { top: 8.5rem; width: 23.5rem; height: 17.5rem; }
-    #cPow { top: 26.8rem; width: 23.5rem; height: 12.2rem; }
-    #cNodes { top: 39.8rem; width: 23.5rem; height: 20rem; }
-
-    /* Right Cards */
-    #cFair { top: 8.5rem; width: 23.5rem; height: 15.6rem; }
-    #cAsm { top: 24.8rem; width: 23.5rem; height: 8.6rem; }
-    #cDis { top: 34.1rem; width: 23.5rem; height: 8.4rem; }
-    #cSub { top: 43.2rem; width: 23.5rem; height: 16.6rem; }
-    #cCtrl { top: 60.5rem; width: 23.5rem; height: 10.8rem; }
-
-    .jr {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      margin-top: .4rem;
-    }
-    #chart {
-      display: block;
-      width: 100%;
-      height: 7.4rem;
-      margin-top: .5rem;
-    }
-    .foot {
-      display: flex;
-      justify-content: space-between;
-      font-size: .66rem;
-      letter-spacing: .12em;
-      color: var(--mid);
-      margin-top: .45rem;
-    }
-    .foot b {
-      color: var(--ink);
-      font-weight: 600;
-    }
-    #batt {
-      display: flex;
-      gap: .2rem;
-      width: 11.5rem;
-      height: 1.4rem;
-    }
-    #batt i {
-      flex: 1;
-      background: var(--line);
-      border-radius: 1px;
-    }
-    .tri {
-      display: flex;
-      justify-content: space-between;
-      margin-top: .8rem;
-      border-top: 1px solid var(--line);
-      padding-top: .6rem;
-    }
-    .tri b {
-      display: block;
-      font-size: .92rem;
-      font-weight: 600;
-      margin-top: .35rem;
-      color: var(--ink);
-    }
-    .ctag {
-      font-size: .6rem;
-      letter-spacing: .12em;
-      padding: .2rem .5rem;
-      background: var(--teal);
-      color: #fff;
-      font-weight: 600;
-      border-radius: 2px;
-      display: inline-block;
-    }
-    .ctag.hot { background: var(--coral); }
-    .ctag.idle { background: var(--line); color: var(--mid); }
-    
-    /* Device Matrix */
-    #deviceMatrix {
+    /* ── Layout ── */
+    .layout {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: .35rem;
-      margin-top: .6rem;
-      max-height: 13.5rem;
+      grid-template-columns: 280px 1fr;
+      gap: 0;
+      height: calc(100vh - 52px);
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px;
       overflow-y: auto;
-      padding-right: .2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
-    #deviceMatrix::-webkit-scrollbar { width: 3px; }
-    #deviceMatrix::-webkit-scrollbar-thumb { background: var(--faint); border-radius: 2px; }
-    .dev-node {
-      background: rgba(255, 255, 255, 0.7);
-      border: 1px solid var(--line);
-      padding: .35rem .3rem;
-      font-size: .62rem;
-      border-radius: 2px;
+    .sidebar h2 {
+      font-size: .82rem; font-weight: 600; color: var(--text2);
+      text-transform: uppercase; letter-spacing: .08em;
+      padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: .78rem; color: var(--text2); font-weight: 500; }
+    .field select, .field input[type=range] {
+      width: 100%; padding: 7px 10px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 6px; color: var(--text); font-size: .8rem;
+      font-family: inherit;
+    }
+    .field .rv { float: right; color: var(--accent); font-weight: 600; font-size: .78rem; }
+    .checks { display: flex; flex-direction: column; gap: 6px; }
+    .checks label {
+      display: flex; align-items: center; gap: 8px;
+      font-size: .78rem; color: var(--text); cursor: pointer;
+    }
+    .checks input { accent-color: var(--accent); }
+    .btn {
+      width: 100%; padding: 10px; border: none; border-radius: 8px;
+      font-family: inherit; font-size: .82rem; font-weight: 600;
+      cursor: pointer; transition: .15s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #3d7be0; }
+    .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+    .gap-info {
+      font-size: .7rem; color: var(--text2); line-height: 1.5;
+      padding: 10px; background: var(--surface2); border-radius: 6px;
+      border-left: 3px solid var(--accent);
+    }
+    .gap-info b { color: var(--text); }
+
+    /* ── Main ── */
+    .main {
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ── Metric Cards ── */
+    .metrics { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .mcard {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .mcard .label { font-size: .7rem; color: var(--text2); text-transform: uppercase; letter-spacing: .06em; font-weight: 500; }
+    .mcard .val { font-size: 1.6rem; font-weight: 700; margin: 4px 0 2px; }
+    .mcard .sub { font-size: .7rem; }
+    .sub-green { color: var(--green); }
+    .sub-amber { color: var(--amber); }
+    .sub-red { color: var(--red); }
+
+    /* ── Charts Row ── */
+    .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .chart-card h3 {
+      font-size: .82rem; font-weight: 600; color: var(--text2);
+      margin-bottom: 10px;
+    }
+    .chart-wrap { height: 200px; position: relative; }
+
+    /* ── Agent Terminal ── */
+    .terminal {
+      background: #080a0f;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .term-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 8px; border-bottom: 1px solid #1c2030; margin-bottom: 8px;
+    }
+    .term-head span { font-size: .82rem; font-weight: 600; color: var(--green); }
+    .term-head small { font-size: .72rem; color: var(--text2); }
+    .term-body {
+      height: 160px; overflow-y: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .74rem; line-height: 1.6;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .term-body::-webkit-scrollbar { width: 4px; }
+    .term-body::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+    .log-round { color: var(--green); font-weight: 600; }
+    .log-thought { color: var(--accent); }
+    .log-tool { color: var(--amber); }
+    .log-guard { color: var(--red); font-weight: 600; }
+    .log-info { color: var(--text2); }
+
+    /* ── Fleet Grid ── */
+    .fleet {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .fleet-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px;
+    }
+    .fleet-head h3 { font-size: .82rem; font-weight: 600; color: var(--text2); }
+    .fleet-head .legend { font-size: .68rem; color: var(--text2); }
+    .fleet-head .legend span { margin-left: 12px; }
+    .fleet-head .legend .dot-sel { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); vertical-align: middle; margin-right: 3px; }
+    .fleet-head .legend .dot-drp { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--red); vertical-align: middle; margin-right: 3px; }
+    .fleet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+      gap: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .fleet-grid::-webkit-scrollbar { width: 4px; }
+    .fleet-grid::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+    .dcard {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
       text-align: center;
-      cursor: pointer;
-      transition: all 0.15s;
+      transition: .15s;
     }
-    .dev-node:hover {
-      border-color: var(--coral);
-      transform: translateY(-1px);
-    }
-    .dev-node.active {
-      border-color: var(--teal);
-      background: rgba(15, 157, 138, 0.12);
-      font-weight: 600;
-    }
-    .dev-node.dropped {
-      border-color: var(--coral);
-      background: rgba(255, 90, 60, 0.12);
-      color: var(--coral);
-    }
-    .dev-node .bar {
-      height: 3px;
-      background: var(--line);
-      margin-top: 3px;
-      border-radius: 1px;
-      overflow: hidden;
-    }
-    .dev-node .bar i {
-      display: block;
-      height: 100%;
-      background: var(--teal);
-    }
+    .dcard.sel { border-color: var(--accent); background: rgba(79,143,247,.08); }
+    .dcard.drp { border-color: var(--red); opacity: .7; }
+    .dcard .did { font-size: .72rem; font-weight: 600; }
+    .dcard .bbar { height: 4px; background: #2d3140; border-radius: 2px; margin-top: 4px; overflow: hidden; }
+    .dcard .bbar i { display: block; height: 100%; background: var(--green); border-radius: 2px; }
+    .dcard .dmeta { font-size: .62rem; color: var(--text2); margin-top: 3px; }
 
-    /* Right column styles */
-    .fairness-box {
+    /* ── Architecture Diagram ── */
+    .arch {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .arch h3 { font-size: .82rem; font-weight: 600; color: var(--text2); margin-bottom: 12px; }
+    .arch-flow {
       display: flex;
-      gap: 1.2rem;
-      margin-top: .7rem;
       align-items: center;
-    }
-    #fairnessDial {
-      width: 7.2rem;
-      height: 7.2rem;
-      flex: none;
-    }
-    .fairness-box dl {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 1fr auto;
-      row-gap: .55rem;
-      font-size: .72rem;
-    }
-    .fairness-box dt {
-      color: var(--mid);
-      letter-spacing: .12em;
-      font-size: .66rem;
-    }
-    .fairness-box dd {
-      font-weight: 600;
-      color: var(--ink);
-    }
-    .btns {
-      display: flex;
+      justify-content: center;
+      gap: 0;
+      padding: 8px 0;
       flex-wrap: wrap;
-      gap: .45rem;
-      margin-top: .65rem;
     }
-    .btns button {
-      font: 500 .7rem 'JetBrains Mono', monospace;
-      letter-spacing: .1em;
-      color: var(--ink);
-      background: rgba(255, 255, 255, .8);
-      border: 1px solid var(--line);
-      padding: .4rem .65rem;
-      cursor: pointer;
-      border-radius: 2px;
-      transition: background .15s, color .15s, border-color .15s;
+    .arch-node {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      text-align: center;
+      min-width: 120px;
     }
-    .btns button:hover {
-      border-color: var(--coral);
-      color: var(--coral);
-    }
-    .btns button.on {
-      background: var(--coral);
-      border-color: var(--coral);
-      color: #fff;
-    }
-    .sub {
-      display: grid;
-      grid-template-columns: 1.8rem 1fr auto;
-      align-items: center;
-      margin-top: .3rem;
-      font-size: .72rem;
-      font-weight: 500;
-      letter-spacing: .06em;
-      position: relative;
-    }
-    .sub .n {
-      color: var(--faint);
-      font-weight: 400;
-      font-size: .66rem;
-    }
-    .sub i {
-      display: block;
-      font-style: normal;
-      font-weight: 400;
-      font-size: .56rem;
-      color: var(--mid);
-      letter-spacing: .04em;
-      margin-top: .05rem;
-    }
-    .sub.on {
-      color: var(--coral);
-    }
-    .sub.on:before {
-      content: "";
-      position: absolute;
-      left: -.55rem;
-      top: 0;
-      bottom: 0;
-      width: .16rem;
-      background: var(--coral);
+    .arch-node .an-title { font-size: .72rem; font-weight: 600; color: var(--text); }
+    .arch-node .an-sub { font-size: .62rem; color: var(--text2); margin-top: 2px; }
+    .arch-node.highlight { border-color: var(--accent); background: rgba(79,143,247,.06); }
+    .arch-node.gap1 { border-color: var(--teal); }
+    .arch-node.gap2 { border-color: var(--amber); }
+    .arch-node.gap3 { border-color: var(--red); }
+    .arch-arrow {
+      color: var(--text2);
+      font-size: 1.2rem;
+      padding: 0 8px;
+      flex-shrink: 0;
     }
 
-    /* Simulation Control Drawer */
-    .ctrl-row {
-      display: flex;
-      gap: .5rem;
-      align-items: center;
-      margin-top: .4rem;
-    }
-    .ctrl-row select {
-      flex: 1;
-      padding: .35rem .5rem;
-      background: rgba(255,255,255,0.9);
-      border: 1px solid var(--line);
-      font: 500 .7rem 'JetBrains Mono', monospace;
-      color: var(--ink);
-      border-radius: 2px;
-    }
-    .btn-exec {
-      width: 100%;
-      margin-top: .65rem;
-      padding: .6rem;
-      background: var(--teal);
-      border: none;
-      color: #fff;
-      font: 600 .75rem 'JetBrains Mono', monospace;
-      letter-spacing: .12em;
-      cursor: pointer;
-      border-radius: 2px;
-      transition: background 0.15s;
-      box-shadow: 0 .2rem .8rem rgba(15, 157, 138, 0.25);
-    }
-    .btn-exec:hover {
-      background: #0d8b7a;
-    }
-    .btn-exec:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    /* Operating Mode Overlay */
-    #mode {
-      position: absolute;
-      left: 28rem;
-      top: 52.8rem;
-    }
-    #mode .t {
-      font-size: .68rem;
-      letter-spacing: .16em;
-      color: var(--mid);
-    }
-    #mode .m {
-      font: 800 2.2rem/1.1 Inter, sans-serif;
-      color: var(--coral);
-      letter-spacing: -.01em;
-      margin: .15rem 0;
-    }
-
-    /* Logcard & Scrubber */
-    .logcard {
-      position: absolute;
-      left: 27rem;
-      right: 27rem;
-      top: 61.2rem;
-      height: 8rem;
-      background: var(--card);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--card-border);
-      box-shadow: var(--shadow);
-      padding: .85rem 1.2rem;
-      border-radius: 4px;
-    }
-    .lg {
-      display: grid;
-      grid-template-columns: 3.4rem 1fr;
-      gap: 1.1rem;
-      align-items: center;
-      margin-top: .2rem;
-    }
-    #play {
-      width: 3.2rem;
-      height: 3.2rem;
-      border-radius: 50%;
-      background: var(--coral);
-      border: 0;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      box-shadow: 0 .3rem 1.2rem rgba(255, 90, 60, 0.35);
-      transition: transform 0.1s;
-    }
-    #play:active { transform: scale(0.96); }
-    #play svg {
-      width: 1.25rem;
-      height: 1.25rem;
-      fill: #fff;
-    }
-    .lgh {
-      display: flex;
-      justify-content: space-between;
-      font-size: .66rem;
-      letter-spacing: .14em;
-      color: var(--mid);
-    }
-    #msg {
-      color: var(--coral);
-      font-weight: 600;
-      max-width: 38rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    #rail {
-      position: relative;
-      height: 1.6rem;
-      cursor: pointer;
-      margin-top: .2rem;
-      touch-action: none;
-    }
-    #rail .b {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 50%;
-      height: 2px;
-      background: var(--line);
-    }
-    #fill {
-      position: absolute;
-      left: 0;
-      top: 50%;
-      height: 2px;
-      background: var(--coral);
-    }
-    #knob {
-      position: absolute;
-      top: 50%;
-      width: 1.05rem;
-      height: 1.05rem;
-      margin: -.52rem 0 0 -.52rem;
-      border-radius: 50%;
-      background: #fff;
-      border: 2px solid var(--coral);
-      box-shadow: 0 0 .5rem rgba(255, 90, 60, 0.5);
-    }
-    #rail em {
-      position: absolute;
-      top: 50%;
-      width: 1px;
-      height: 1rem;
-      margin-top: -.5rem;
-      background: var(--faint);
-    }
-    .sm {
-      display: flex;
-      justify-content: space-between;
-      font-size: .68rem;
-      letter-spacing: .1em;
-      color: var(--mid);
-      margin-top: .2rem;
-    }
-    .bot {
-      position: absolute;
-      left: 2rem;
-      right: 2rem;
-      bottom: .8rem;
-      display: flex;
-      justify-content: space-between;
-      font-size: .66rem;
-      letter-spacing: .2em;
-      color: var(--mid);
-    }
-    .bot b {
-      color: var(--coral);
-      font-weight: 600;
-    }
-
-    @media (max-width: 960px) {
-      html { font-size: 11px; }
-      .load, .meta, .plus, .rulelab, #cAcc, #cPow, #cNodes, #cFair, #cDis, #cSub, .bot { display: none; }
-      .logo { width: 10rem; height: 5.5rem; padding-left: 1rem; font-size: 1rem; }
-      .head { left: 11.5rem; top: 1rem; }
-      .head h1 { font-size: 1.8rem; margin: .2rem 0; }
-      .head .k { display: none; }
-      #cAsm { left: 1.5rem; right: 1.5rem; width: auto; top: auto; bottom: 10.5rem; height: auto; padding: .6rem; }
-      #cCtrl { left: 1.5rem; right: 1.5rem; width: auto; top: auto; bottom: 15.5rem; height: auto; }
-      #mode { left: 1.5rem; top: 6.8rem; }
-      #mode .m { font-size: 1.6rem; }
-      .logcard { left: 1.5rem; right: 1.5rem; top: auto; bottom: 1.2rem; height: 7.6rem; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .charts { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
 
-<main class="page">
-  <canvas id="gl"></canvas>
-  <svg id="leaders"></svg>
-  <div id="tags"></div>
+<header>
+  <div class="brand">
+    <h1>Agentic FL for Resource-Constrained IoT</h1>
+    <p>AI4015 Semester Project (Phase 2) — Live Orchestration Dashboard</p>
+  </div>
+  <div class="badges">
+    <span class="badge badge-blue">Group G3-08</span>
+    <span class="badge badge-green" id="statusBadge">● Ready</span>
+  </div>
+</header>
 
-  <div class="hud">
-    <!-- Top Left Brand Badge -->
-    <div class="logo">
-      <svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
-        <circle cx="20" cy="20" r="14" stroke-dasharray="4 2"/>
-        <circle cx="20" cy="20" r="5" fill="#fff"/>
-        <path d="M20 6v4M20 30v4M6 20h4M30 20h4M10 10l3 3M27 27l3 3M10 30l3-3M27 13l3-3"/>
-      </svg>
-      <div>
-        <div>AFL-IoT</div>
-        <div style="font-size: .65rem; opacity: .85; letter-spacing: .08em;">GROUP G3-08</div>
+<div class="layout">
+
+  <!-- ── Sidebar Controls ── -->
+  <aside class="sidebar">
+    <h2>Simulation Controls</h2>
+
+    <div class="field">
+      <label>FL Controller Strategy</label>
+      <select id="ctrlSelect">
+        <option value="agentic" selected>Agentic FL (ReAct + Guardrails)</option>
+        <option value="fedcs">FedCS (Greedy Deadline)</option>
+        <option value="random">FedAvg (Random Baseline)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Communication Rounds <span class="rv" id="roundsVal">15</span></label>
+      <input type="range" id="roundsInput" min="5" max="50" value="15"
+             oninput="document.getElementById('roundsVal').textContent=this.value">
+    </div>
+
+    <div class="field">
+      <label>Clients per Round <span class="rv" id="perRoundVal">8</span></label>
+      <input type="range" id="perRoundInput" min="3" max="15" value="8"
+             oninput="document.getElementById('perRoundVal').textContent=this.value">
+    </div>
+
+    <div class="field">
+      <label>Non-IID Skew (Dirichlet α) <span class="rv" id="alphaVal">0.1</span></label>
+      <input type="range" id="alphaInput" min="0.05" max="1.0" step="0.05" value="0.1"
+             oninput="document.getElementById('alphaVal').textContent=this.value">
+    </div>
+
+    <div class="field">
+      <label>Gap-Specific Components</label>
+      <div class="checks">
+        <label><input type="checkbox" id="gap1" checked> G1: Resource-Aware Sensing</label>
+        <label><input type="checkbox" id="gap2" checked> G2: Adaptive Local Budgeting</label>
+        <label><input type="checkbox" id="gap3" checked> G3: Reflective Memory Guardrail</label>
       </div>
     </div>
 
-    <!-- Main Header -->
-    <div class="head">
-      <div class="k">AUTONOMOUS FEDERATED EDGE ORCHESTRATOR / RESOURCE-AWARE HETEROGENEOUS MESH</div>
-      <h1>Agentic FL for Resource-Constrained IoT<em>//</em></h1>
-      <div class="s">RE-ACT DECISION CONTROLLER · REFLECTIVE GUARDRAILS · 30 EDGE PROBES</div>
+    <button class="btn btn-primary" id="runBtn" onclick="runSimulation()">
+      ▶ Start FL Simulation
+    </button>
+
+    <div class="gap-info">
+      <b>How it works:</b> The ReAct agent inspects fleet state, estimates cost,
+      audits class coverage, and verifies constraints each round —
+      then reflects and repairs if guardrails are violated.
     </div>
 
-    <!-- Top Load Bar -->
-    <div class="load">
-      <div class="row"><span>FLEET ENERGY LOAD</span><b id="loadv">0%</b></div>
-      <div id="loadbar"></div>
-      <div class="row m"><span>IDLE (0W)</span><span>TRAINING (45W)</span><span>PEAK BURST (120W)</span></div>
+    <h2>Agentic Pipeline</h2>
+    <div class="gap-info" style="border-left-color: var(--teal);">
+      <b>G1 – Resource Sensing:</b> Filters clients by battery floor &amp; predicted dropout probability.
+    </div>
+    <div class="gap-info" style="border-left-color: var(--amber);">
+      <b>G2 – Adaptive Budget:</b> Assigns local epochs E<sub>i</sub> ∈ {1,2,3} per client based on resources.
+    </div>
+    <div class="gap-info" style="border-left-color: var(--red);">
+      <b>G3 – Memory Guardrail:</b> Tracks participation history and repairs under-represented clients.
+    </div>
+  </aside>
+
+  <!-- ── Main Dashboard ── -->
+  <div class="main">
+
+    <!-- Metric Cards -->
+    <div class="metrics">
+      <div class="mcard">
+        <div class="label">Test Accuracy</div>
+        <div class="val" id="mAcc">— %</div>
+        <div class="sub sub-green" id="mLoss">Loss: —</div>
+      </div>
+      <div class="mcard">
+        <div class="label">Cumulative Energy</div>
+        <div class="val" id="mEnergy">— J</div>
+        <div class="sub sub-amber" id="mComm">Comm: — MB</div>
+      </div>
+      <div class="mcard">
+        <div class="label">Dropped Updates</div>
+        <div class="val" id="mDrops">—</div>
+        <div class="sub sub-red" id="mDropRate">Drop rate: —%</div>
+      </div>
+      <div class="mcard">
+        <div class="label">Jain's Fairness</div>
+        <div class="val" id="mFair">—</div>
+        <div class="sub sub-green" id="mExh">0 exhausted devices</div>
+      </div>
+      <div class="mcard">
+        <div class="label">Rounds Complete</div>
+        <div class="val" id="mRounds">0 / 0</div>
+        <div class="sub" id="mCtrl" style="color:var(--accent)">—</div>
+      </div>
     </div>
 
-    <!-- Meta Readout -->
-    <div class="meta">
-      <div>SYSTEM ID<b>AFL-210852</b></div>
-      <div>RUNTIME<b id="rt">00:00:00</b></div>
-      <div>STATUS<b id="st"><span class="dot"></span>ACTIVE</b></div>
-      <div>OPERATOR<b>G3-08 · ASIM / KHURRAM / MUBEEN</b></div>
-    </div>
-
-    <div class="plus" id="plus"></div>
-    <div class="rulelab" style="left: 28rem">AEGIS-FL ORCHESTRATOR · V2.4</div>
-    <div class="rulelab" style="right: 28rem" id="iso">ISOLATE · HERO MESH</div>
-
-    <!-- Left Column Cards -->
-    <section class="card l" id="cAcc">
-      <div class="ct"><span>TELEMETRY / ACCURACY</span><small>01</small></div>
-      <div class="jr">
-        <div class="big"><span id="accVal">51.9</span><small>%</small></div>
-        <div class="big" style="font-size: 1.8rem"><span id="lossVal">0.342</span><small>LOSS</small></div>
-      </div>
-      <div class="foot" style="margin-top: .2rem"><span>TEST ACCURACY (TOP-1)</span><span>CROSS-ENTROPY</span></div>
-      <canvas id="chart"></canvas>
-      <div class="foot"><span>CONVERGENCE <b id="convRate">+2.4% / R</b></span><span id="commMb">COMM: 0.84 MB</span></div>
-    </section>
-
-    <section class="card l" id="cPow">
-      <div class="ct"><span>FLEET ENERGY & POWER</span><small>02</small></div>
-      <div class="jr" style="align-items: center">
-        <div class="big"><span id="energyVal">451</span><small>J</small></div>
-        <div id="batt"></div>
-      </div>
-      <div class="tiny">AVERAGE REMAINING BATTERY (FLEET-WIDE)</div>
-      <div class="tri tiny">
-        <div>ENERGY RATE<b id="drawVal">18.4 J/R</b></div>
-        <div>EXHAUSTED<b id="exhVal">0 / 30</b></div>
-        <div>DROPPED UPDATES<b id="dropVal" style="color: var(--coral);">35 TOTAL</b></div>
-      </div>
-    </section>
-
-    <section class="card l" id="cNodes">
-      <div class="ct"><span>EDGE NODES (30 CLIENTS)</span><small>03</small></div>
-      <div class="foot" style="margin-top: .4rem; align-items: center">
-        <span>BATTERY & DROPOUT STATUS</span>
-        <span class="ctag" id="nodeTag">HETEROGENEOUS</span>
-      </div>
-      <div id="deviceMatrix"></div>
-    </section>
-
-    <!-- Right Column Cards -->
-    <section class="card r" id="cFair">
-      <div class="ct"><span>COGNITION & FAIRNESS</span><small>04</small></div>
-      <div class="fairness-box">
-        <svg id="fairnessDial" viewBox="-50 -50 100 100">
-          <circle r="44" fill="#f7fdfc" stroke="#cfe5e4" stroke-width="2"/>
-          <path id="dialArc" d="M-36 20 A 42 42 0 1 1 36 20" fill="none" stroke="#d3e8e7" stroke-width="6" stroke-linecap="round"/>
-          <path id="dialProgress" d="M-36 20 A 42 42 0 1 1 36 20" fill="none" stroke="#ff5a3c" stroke-width="6" stroke-linecap="round" stroke-dasharray="210" stroke-dashoffset="40"/>
-          <text x="0" y="6" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="20" fill="#0e3a3d" id="dialText">0.794</text>
-          <text x="0" y="24" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="7" fill="#5d8284">JAIN'S INDEX</text>
-        </svg>
-        <dl>
-          <dt>DIRICHLET α</dt><dd id="alphaVal">0.10 (NON-IID)</dd>
-          <dt>TOOL CALLS</dt><dd id="toolCallsVal">4.0 / ROUND</dd>
-          <dt>GUARDRAIL REPAIRS</dt><dd id="reflVal">12.5% RATE</dd>
-          <dt>E_i BUDGET</dt><dd id="budgetVal">DYNAMIC {1,2,3}</dd>
-        </dl>
-      </div>
-      <div class="foot" style="border-top: 1px solid var(--line); padding-top: .5rem; margin-top: .6rem">
-        <span>REPRESENTATION <b id="fairStatus">BALANCED</b></span>
-        <span>LATENCY SLACK <b id="slackVal">+180 MS</b></span>
-      </div>
-    </section>
-
-    <section class="card r" id="cAsm">
-      <div class="ct"><span>CAMERA & PERSPECTIVE</span><small>05</small></div>
-      <div class="btns" id="asm"></div>
-    </section>
-
-    <section class="card r" id="cDis">
-      <div class="ct"><span>DISPLAY TOGGLES</span><small>06</small></div>
-      <div class="btns" id="dis"></div>
-    </section>
-
-    <section class="card r" id="cSub">
-      <div class="ct"><span>AGENTIC SUBSYSTEMS</span><small>07</small></div>
-      <div id="subs"></div>
-    </section>
-
-    <section class="card r" id="cCtrl">
-      <div class="ct"><span>SIMULATION RUNNER</span><small>08</small></div>
-      <div class="ctrl-row">
-        <select id="ctrlSelect">
-          <option value="agentic" selected>Proposed Agentic FL (ReAct + Guardrails)</option>
-          <option value="fedcs">FedCS (Nishio 2019 Deadline Heuristic)</option>
-          <option value="random">FedAvg (McMahan 2017 Random Baseline)</option>
-        </select>
-      </div>
-      <div class="ctrl-row">
-        <select id="roundsSelect">
-          <option value="15" selected>15 Rounds (Standard Benchmark)</option>
-          <option value="25">25 Rounds (Full Convergence)</option>
-          <option value="10">10 Rounds (Fast Inspection)</option>
-        </select>
-      </div>
-      <button class="btn-exec" id="btnRun" onclick="runLiveSimulation()">START FL SIMULATION</button>
-    </section>
-
-    <!-- Lower Center Mode Announcement -->
-    <div id="mode">
-      <div class="t">OPERATING MODE</div>
-      <div class="m" id="mm">AUTONOMOUS SELECTION</div>
-      <div class="t" id="ms">INSPECTING FLEET BATTERY & NON-IID DATA COVERAGE</div>
-    </div>
-
-    <!-- Operation Log & Scrubber Rail -->
-    <section class="logcard">
-      <div class="ct"><span>OPERATION LOG & RE-ACT TRAJECTORY</span><small>09</small></div>
-      <div class="lg">
-        <button id="play" aria-label="Pause">
-          <svg viewBox="0 0 12 12"><path id="pi" d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>
-        </button>
-        <div>
-          <div class="lgh">
-            <span>ROUND 01</span>
-            <span id="msg">AGENT: Evaluating battery thresholds and predictive dropout risks...</span>
-            <span id="roundEnd">ROUND 15</span>
-          </div>
-          <div id="rail" role="slider" tabindex="0" aria-label="Timeline">
-            <div class="b"></div>
-            <div id="fill"></div>
-            <div id="knob"></div>
-          </div>
-          <div class="sm">
-            <span id="tc">ROUND 01 / 15</span>
-            <span id="actionBadge">4 TOOL CALLS · 0 REPAIRS</span>
-          </div>
+    <!-- Architecture Diagram -->
+    <div class="arch">
+      <h3>Agentic ReAct Pipeline — Round Flow</h3>
+      <div class="arch-flow">
+        <div class="arch-node highlight">
+          <div class="an-title">🧠 ReAct Agent</div>
+          <div class="an-sub">Thought → Action → Observe</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node gap1">
+          <div class="an-title">📡 G1: Sensing</div>
+          <div class="an-sub">Battery &amp; Dropout Filter</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node gap2">
+          <div class="an-title">⚡ G2: Budget</div>
+          <div class="an-sub">Adaptive Epochs E_i</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node gap3">
+          <div class="an-title">🛡️ G3: Guardrail</div>
+          <div class="an-sub">Reflect &amp; Repair</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node">
+          <div class="an-title">📊 FedAvg</div>
+          <div class="an-sub">Aggregate &amp; Evaluate</div>
         </div>
       </div>
-    </section>
-
-    <!-- Bottom Footer -->
-    <div class="bot">
-      <span>AUTONOMOUS FEDERATED EDGE SIMULATOR &nbsp;·&nbsp; 30 CLIENTS &nbsp;·&nbsp; 48 FEATURES &nbsp;·&nbsp; HAR CLASSIFICATION</span>
-      <span>AI4015 SEMESTER PROJECT &nbsp;·&nbsp; FAST NUCES <b>//////</b></span>
     </div>
+
+    <!-- Charts -->
+    <div class="charts">
+      <div class="chart-card">
+        <h3>Accuracy Convergence</h3>
+        <div class="chart-wrap"><canvas id="accChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Per-Round Energy (Joules)</h3>
+        <div class="chart-wrap"><canvas id="costChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Agent Terminal -->
+    <div class="terminal">
+      <div class="term-head">
+        <span>AGENT REASONING TRACE</span>
+        <small id="termStatus">Idle — awaiting simulation</small>
+      </div>
+      <div class="term-body" id="termBody">
+        <div class="log-info">Ready. Click "Start FL Simulation" to begin the autonomous ReAct loop.</div>
+      </div>
+    </div>
+
+    <!-- Fleet Grid -->
+    <div class="fleet">
+      <div class="fleet-head">
+        <h3>IoT Edge Fleet — 30 Simulated Devices</h3>
+        <div class="legend">
+          <span><span class="dot-sel"></span> Selected</span>
+          <span><span class="dot-drp"></span> Dropped</span>
+        </div>
+      </div>
+      <div class="fleet-grid" id="fleetGrid"></div>
+    </div>
+
   </div>
-</main>
+</div>
 
-<script type="module">
-import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+<script>
+let accChart = null, costChart = null;
 
-const TOTAL_CLIENTS = 30;
-const $ = id => document.getElementById(id);
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const mix = (a, b, t) => a + (b - a) * t;
-const ease = t => t * t * (3 - 2 * t);
-
-/* ---------- Real Preloaded Dataset (from actual E1-E3 experiments) ---------- */
-let simulationData = {
-  rounds: 15,
-  history: [
-    { round: 1, accuracy: 0.224, loss: 1.782, energy_j: 24.5, comm_mb: 0.052, n_dropped: 1, fairness: 0.612, selected: [2, 5, 8, 11, 14, 18, 22, 27], thought: "Inspected fleet battery: Device 14 repaired via guardrail due to low battery margin." },
-    { round: 2, accuracy: 0.291, loss: 1.541, energy_j: 52.8, comm_mb: 0.104, n_dropped: 2, fairness: 0.675, selected: [1, 4, 7, 10, 13, 19, 23, 28], thought: "Assigned dynamic local epochs E_i in {1,2,3} to conserve energy on weak edge nodes." },
-    { round: 3, accuracy: 0.348, loss: 1.365, energy_j: 81.2, comm_mb: 0.158, n_dropped: 1, fairness: 0.710, selected: [0, 3, 6, 9, 12, 17, 21, 26], thought: "Reflective guardrail invoked: Repaired client C12 to preserve class distribution diversity." },
-    { round: 4, accuracy: 0.392, loss: 1.218, energy_j: 112.4, comm_mb: 0.210, n_dropped: 3, fairness: 0.728, selected: [2, 6, 11, 15, 18, 20, 24, 29], thought: "Dropout rate filtered via predictive historical tracking. Fleet latency slack maintained." },
-    { round: 5, accuracy: 0.421, loss: 1.104, energy_j: 145.1, comm_mb: 0.264, n_dropped: 2, fairness: 0.745, selected: [1, 5, 8, 13, 16, 22, 25, 27], thought: "Optimizing parameter aggregation tensor. Client gradients compressed with int8 quantization." },
-    { round: 6, accuracy: 0.449, loss: 0.998, energy_j: 178.6, comm_mb: 0.316, n_dropped: 2, fairness: 0.761, selected: [3, 7, 10, 14, 19, 21, 23, 28], thought: "Memory audit: Under-represented cluster in outer tier selected to prevent model bias drift." },
-    { round: 7, accuracy: 0.468, loss: 0.912, energy_j: 212.9, comm_mb: 0.370, n_dropped: 1, fairness: 0.772, selected: [0, 4, 9, 12, 17, 20, 26, 29], thought: "Battery check passed for 8 selected clients. All reporting latency < 1.05s." },
-    { round: 8, accuracy: 0.485, loss: 0.835, energy_j: 247.3, comm_mb: 0.422, n_dropped: 3, fairness: 0.781, selected: [2, 5, 8, 15, 18, 22, 24, 27], thought: "ReAct reflection: Client C05 reached 18% battery floor. Swapped with reserve node C22." },
-    { round: 9, accuracy: 0.496, loss: 0.778, energy_j: 282.1, comm_mb: 0.476, n_dropped: 2, fairness: 0.789, selected: [1, 6, 10, 13, 16, 19, 25, 28], thought: "Momentum FedAvg aggregation executed. Validation loss decreased by 0.057." },
-    { round: 10, accuracy: 0.504, loss: 0.726, energy_j: 317.0, comm_mb: 0.528, n_dropped: 1, fairness: 0.793, selected: [3, 7, 11, 14, 17, 21, 23, 29], thought: "Jain's index reaching 0.793. High representation across all 6 Human Activity classes." },
-    { round: 11, accuracy: 0.510, loss: 0.684, energy_j: 351.4, comm_mb: 0.582, n_dropped: 3, fairness: 0.795, selected: [0, 4, 8, 12, 18, 20, 26, 27], thought: "Adaptive local epochs pruned to E=1 for resource-constrained cluster to prevent stragglers." },
-    { round: 12, accuracy: 0.514, loss: 0.648, energy_j: 385.9, comm_mb: 0.634, n_dropped: 2, fairness: 0.796, selected: [2, 5, 9, 15, 16, 22, 24, 28], thought: "Edge drone tier 2 telemetry synchronized. Model parameters distributed over encrypted channel." },
-    { round: 13, accuracy: 0.516, loss: 0.620, energy_j: 419.2, comm_mb: 0.686, n_dropped: 2, fairness: 0.795, selected: [1, 6, 10, 13, 19, 21, 25, 29], thought: "Guardrail verified: No deadlocks, 0 exhausted devices across all 30 nodes." },
-    { round: 14, accuracy: 0.518, loss: 0.598, energy_j: 436.5, comm_mb: 0.740, n_dropped: 1, fairness: 0.794, selected: [3, 7, 11, 14, 17, 20, 23, 26], thought: "Final optimization stage: Aggregator consensus reached. Converging to global optimum." },
-    { round: 15, accuracy: 0.519, loss: 0.579, energy_j: 451.7, comm_mb: 0.792, n_dropped: 2, fairness: 0.794, selected: [0, 4, 8, 12, 18, 22, 27, 28], thought: "Simulation converged! Top-1 Accuracy: 51.89% | Jain's Index: 0.794 | Zero Device Deaths." }
-  ],
-  clients: Array.from({ length: 30 }, (_, i) => ({
-    cid: i,
-    battery: Math.max(0.2, 0.95 - (i % 7) * 0.08),
-    dropout_prob: 0.05 + (i % 5) * 0.06,
-    samples: 150 + (i * 23) % 250,
-    classes: [(i * 2) % 6, (i * 2 + 1) % 6]
-  }))
+window.onload = function () {
+  initCharts();
+  initFleet(30);
 };
 
-/* ---------- Three.js Scene Setup ---------- */
-const canvas = $('gl');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-renderer.setClearColor(0, 0);
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.NeutralToneMapping;
-renderer.toneMappingExposure = 1.04;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-const scene = new THREE.Scene();
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.65;
-
-const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 140);
-
-const key = new THREE.DirectionalLight(0xffffff, 2.4);
-key.position.set(6, 12, 9);
-key.castShadow = true;
-key.shadow.mapSize.set(2048, 2048);
-Object.assign(key.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 1, far: 45 });
-key.shadow.bias = -0.0006;
-key.shadow.normalBias = 0.02;
-key.shadow.radius = 4;
-scene.add(key, key.target);
-
-const fill = new THREE.DirectionalLight(0xbdeee9, 0.8);
-fill.position.set(-8, -2, 6);
-scene.add(fill);
-
-/* ---------- Materials ---------- */
-const ceramic = new THREE.MeshPhysicalMaterial({ color: 0xf6f8f7, roughness: 0.3, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.2 });
-const dark = new THREE.MeshStandardMaterial({ color: 0x10211f, roughness: 0.34, metalness: 0.75 });
-const steel = new THREE.MeshStandardMaterial({ color: 0x9eb3b1, roughness: 0.25, metalness: 0.92 });
-const coral = new THREE.MeshPhysicalMaterial({ color: 0xff5a3c, roughness: 0.3, clearcoat: 0.5, emissive: 0xff3a18, emissiveIntensity: 0.2 });
-const aqua = new THREE.MeshPhysicalMaterial({ color: 0x37cdbf, roughness: 0.25, clearcoat: 0.7, emissive: 0x17b5a6, emissiveIntensity: 0.18 });
-
-/* ---------- Anchors for 3D Labels ---------- */
-const anchors = {};
-const anchor = (name, parent, x, y, z) => {
-  const o = new THREE.Object3D();
-  o.position.set(x, y, z);
-  parent.add(o);
-  anchors[name] = o;
-};
-
-/* ---------- Central Aggregator Core ---------- */
-const rootGroup = new THREE.Group();
-scene.add(rootGroup);
-
-const coreGroup = new THREE.Group();
-rootGroup.add(coreGroup);
-
-// Central Neural Parameter Tensor Sphere
-const tensorSphere = new THREE.Mesh(
-  new THREE.IcosahedronGeometry(1.0, 3),
-  new THREE.MeshPhysicalMaterial({ color: 0x0e3a3d, roughness: 0.2, metalness: 0.6, emissive: 0x0f9d8a, emissiveIntensity: 0.25, wireframe: false })
-);
-tensorSphere.castShadow = true;
-coreGroup.add(tensorSphere);
-
-// Internal glowing core
-const innerCore = new THREE.Mesh(
-  new THREE.SphereGeometry(0.65, 24, 24),
-  new THREE.MeshBasicMaterial({ color: 0x46c9bf, wireframe: true })
-);
-coreGroup.add(innerCore);
-
-// Gyroscopic Gimbal Rings (Orchestration Buses)
-const gimbalX = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.035, 12, 64), coral);
-const gimbalY = new THREE.Mesh(new THREE.TorusGeometry(1.85, 0.035, 12, 64), ceramic);
-const gimbalZ = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.035, 12, 64), aqua);
-gimbalX.castShadow = true; gimbalY.castShadow = true; gimbalZ.castShadow = true;
-coreGroup.add(gimbalX, gimbalY, gimbalZ);
-
-// Top and Bottom Magnetic Levitation Caps
-const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.9, 0.25, 32), dark);
-capTop.position.y = 1.35; capTop.castShadow = true;
-const capBot = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.7, 0.25, 32), dark);
-capBot.position.y = -1.35; capBot.castShadow = true;
-coreGroup.add(capTop, capBot);
-
-// 6 Radial Tensor Radiator Coils
-const coils = [];
-for (let i = 0; i < 6; i++) {
-  const angle = (i / 6) * Math.PI * 2;
-  const coil = new THREE.Group();
-  coil.position.set(Math.cos(angle) * 1.5, 0, Math.sin(angle) * 1.5);
-  coil.rotation.y = -angle;
-
-  const fin = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.6, 0.08), steel);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.025, 8, 24), aqua);
-  coil.add(fin, ring);
-  coreGroup.add(coil);
-  coils.push({ obj: coil, basePos: coil.position.clone() });
-}
-
-anchor('core', coreGroup, 0, 1.6, 0);
-anchor('tensor', tensorSphere, 1.1, 0.4, 0);
-anchor('gimbal', gimbalZ, -1.9, 0.2, 0);
-
-/* ---------- 30 Procedural Edge IoT Drones ---------- */
-const droneNodes = [];
-const droneGroup = new THREE.Group();
-rootGroup.add(droneGroup);
-
-// Procedural Drone Geometry
-const droneBodyGeo = new THREE.CylinderGeometry(0.15, 0.18, 0.28, 12);
-const droneRingGeo = new THREE.TorusGeometry(0.26, 0.025, 8, 24).rotateX(Math.PI / 2);
-const droneAntennaGeo = new THREE.CylinderGeometry(0.015, 0.015, 0.35, 6).translate(0, 0.25, 0);
-
-for (let i = 0; i < TOTAL_CLIENTS; i++) {
-  const d = new THREE.Group();
-  
-  // Arrange in 3 spatial tiers: 8 in inner, 12 in middle, 10 in outer
-  let tier = i < 8 ? 1 : i < 20 ? 2 : 3;
-  let r = tier === 1 ? 3.8 : tier === 2 ? 5.6 : 7.4;
-  let angle = (i / (tier === 1 ? 8 : tier === 2 ? 12 : 10)) * Math.PI * 2 + (tier * 0.6);
-  let y = (Math.sin(i * 1.7) * 0.8) + (tier === 2 ? -0.3 : tier === 3 ? 0.4 : 0);
-
-  d.position.set(Math.cos(angle) * r, y, Math.sin(angle) * r);
-
-  const body = new THREE.Mesh(droneBodyGeo, ceramic);
-  body.castShadow = true;
-
-  const ringMat = new THREE.MeshPhysicalMaterial({ color: 0x0f9d8a, emissive: 0x0f9d8a, emissiveIntensity: 0.3 });
-  const halo = new THREE.Mesh(droneRingGeo, ringMat);
-
-  const antenna = new THREE.Mesh(droneAntennaGeo, steel);
-
-  d.add(body, halo, antenna);
-  droneGroup.add(d);
-
-  droneNodes.push({
-    cid: i,
-    obj: d,
-    basePos: d.position.clone(),
-    haloMat: ringMat,
-    tier,
-    active: false,
-    dropped: false
-  });
-}
-
-anchor('edgeProbe', droneNodes[4].obj, 0, 0.4, 0);
-anchor('outerCluster', droneNodes[24].obj, 0, 0.4, 0);
-
-/* ---------- Active Laser Transmission Beams ---------- */
-const beamLines = [];
-const beamMat = new THREE.LineBasicMaterial({ color: 0xff5a3c, transparent: true, opacity: 0.85 });
-for (let i = 0; i < TOTAL_CLIENTS; i++) {
-  const geom = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), droneNodes[i].obj.position]);
-  const line = new THREE.Line(geom, beamMat.clone());
-  line.visible = false;
-  rootGroup.add(line);
-  beamLines.push(line);
-}
-
-/* ---------- Stage Background Rings ---------- */
-const rings = new THREE.Group();
-scene.add(rings);
-const ringMat = new THREE.LineBasicMaterial({ color: 0x97bcbb, transparent: true, opacity: 0.45 });
-const dashMat = new THREE.LineDashedMaterial({ color: 0x97bcbb, transparent: true, opacity: 0.35, dashSize: 0.2, gapSize: 0.15 });
-const ringSpec = [[5.2, 0.2, 0.3, 0], [7.5, -0.4, 0.2, 1], [9.5, 0.6, -0.4, 1], [11.5, -0.2, 0.1, 0]];
-ringSpec.forEach(([r, rx, rz, dash]) => {
-  const pts = [];
-  for (let k = 0; k <= 120; k++) {
-    const a = (k / 120) * Math.PI * 2;
-    pts.push(new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r));
-  }
-  const g = new THREE.BufferGeometry().setFromPoints(pts);
-  const l = new THREE.Line(g, dash ? dashMat : ringMat);
-  if (dash) l.computeLineDistances();
-  const o = new THREE.Group();
-  o.rotation.set(rx, 0, rz);
-  o.add(l);
-  rings.add(o);
-});
-
-// Floor Radial Shadow
-const shCanvas = document.createElement('canvas');
-shCanvas.width = shCanvas.height = 256;
-{
-  const c = shCanvas.getContext('2d');
-  const g = c.createRadialGradient(128, 128, 10, 128, 128, 128);
-  g.addColorStop(0, 'rgba(40,110,110,0.3)');
-  g.addColorStop(0.5, 'rgba(40,110,110,0.08)');
-  g.addColorStop(1, 'rgba(40,110,110,0)');
-  c.fillStyle = g;
-  c.fillRect(0, 0, 256, 256);
-}
-const floor = new THREE.Mesh(
-  new THREE.PlaneGeometry(24, 24).rotateX(-Math.PI / 2),
-  new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shCanvas), transparent: true, depthWrite: false })
-);
-floor.position.y = -3.8;
-scene.add(floor);
-
-/* ---------- 3D Projected Floating Labels & Leaders ---------- */
-const LABELS = {
-  hero: [
-    ['core', 'CORE AGGREGATOR', 'WEIGHT CONSENSUS · AEGIS-FL', 18, -6],
-    ['tensor', 'TENSOR ACCUMULATOR', 'MOMENTUM FEDAVG · INT8', -22, -4],
-    ['edgeProbe', 'EDGE PROBE C04', 'TIER 1 · 88% BATTERY', 18, 6],
-    ['outerCluster', 'PERIPHERAL FLEET', 'TIER 3 · DIRICHLET α=0.10', -24, 8]
-  ],
-  core: [
-    ['core', 'ORCHESTRATOR HUB', 'CENTRAL WEIGHT SERVER', 16, -5],
-    ['tensor', 'LOCAL EPOCH REGULATOR', 'DYNAMIC E_i IN {1,2,3}', -20, 2],
-    ['gimbal', 'REDUCTION BUS', 'HARD CONSTRAINTS VERIFIER', 16, 6]
-  ],
-  swarm: [
-    ['edgeProbe', 'INNER TIER (8 NODES)', 'LOW-LATENCY CARRIER', 18, -6],
-    ['outerCluster', 'OUTER TIER (10 NODES)', 'HIGH-SKEW CLUSTERS', -22, 6]
-  ],
-  exploded: [
-    ['core', 'DISASSEMBLED CORE', 'LEVITATION PLATES DECOUPLED', 20, -10],
-    ['tensor', 'TENSOR BUS APART', 'GRADIENT EXTRACTORS FREE', -22, -2],
-    ['outerCluster', 'TOPOLOGY CONSTELLATION', 'EXPANDED TO 1.8X RADIUS', 20, 8]
-  ]
-};
-
-const tagWrap = $('tags');
-const leaders = $('leaders');
-const MAXT = 4;
-const tagEl = [];
-for (let i = 0; i < MAXT; i++) {
-  const d = document.createElement('div');
-  d.className = 'tag';
-  d.style.opacity = 0;
-  tagWrap.append(d);
-  const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-  const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-  c.setAttribute('r', 2.5);
-  leaders.append(l, c);
-  tagEl.push({ d, l, c, key: '' });
-}
-
-/* ---------- Populate Static HUD Elements ---------- */
-$('plus').innerHTML = '<span>+</span>'.repeat(28);
-for (let i = 0; i < 50; i++) $('loadbar').append(document.createElement('i'));
-for (let i = 0; i < 10; i++) $('batt').append(document.createElement('i'));
-
-// Populate 30-Node Edge Matrix
-const matrixWrap = $('deviceMatrix');
-matrixWrap.innerHTML = '';
-for (let i = 0; i < TOTAL_CLIENTS; i++) {
-  const node = document.createElement('div');
-  node.className = 'dev-node';
-  node.id = `dnode-${i}`;
-  node.innerHTML = `<div>C${String(i).padStart(2, '0')}</div><div class="bar"><i style="width: 100%"></i></div>`;
-  node.onclick = () => isolateClient(i);
-  matrixWrap.append(node);
-}
-
-// Subsystem pills
-const SUBS = [
-  ['REACT REASONING ENGINE', 'AUTONOMOUS REASONING LOOP', 'ACTIVE', 'HOT'],
-  ['RESOURCE SENSING (G1)', 'PREDICTIVE DROPOUT FILTER', 'ONLINE', 'ONLINE'],
-  ['ADAPTIVE BUDGET (G2)', 'DYNAMIC LOCAL EPOCHS {1,2,3}', 'ACTIVE', 'ACTIVE'],
-  ['MEMORY GUARDRAILS (G3)', 'STATEFUL REFLECTION & REPAIR', 'ARMED', 'ARMED'],
-  ['DIRICHLET PARTITION', 'NON-IID SKEW α=0.10', 'STABLE', 'STABLE'],
-  ['FEDAVG ACCUMULATOR', 'MOMENTUM WEIGHT CONSENSUS', 'SYNCED', 'SYNCED']
-];
-SUBS.forEach(([title, desc, status, tagClass], idx) => {
-  const d = document.createElement('div');
-  d.className = 'sub';
-  d.innerHTML = `<span class="n">0${idx + 1}</span><span>${title}<i>${desc}</i></span><span class="ctag">${status}</span>`;
-  $('subs').append(d);
-});
-
-// Camera View Assemblies
-const ASM = { HERO: 0, CORE: 1, SWARM: 2, EXPLODED: 3, TOPOLOGY: 4 };
-const asmEls = {};
-let currentView = 'HERO';
-for (const k in ASM) {
-  const b = document.createElement('button');
-  b.textContent = k;
-  b.onclick = () => switchView(k);
-  $('asm').append(b);
-  asmEls[k] = b;
-}
-asmEls['HERO'].classList.add('on');
-
-// Display Toggles
-const DISPLAY = ['LABELS', 'DATA BEAMS', 'EXPLODED', 'TURNTABLE'];
-const disEls = {};
-const displayState = { 'LABELS': true, 'DATA BEAMS': true, 'EXPLODED': false, 'TURNTABLE': true };
-DISPLAY.forEach(k => {
-  const b = document.createElement('button');
-  b.textContent = k;
-  b.className = displayState[k] ? 'on' : '';
-  b.onclick = () => {
-    displayState[k] = !displayState[k];
-    b.classList.toggle('on', displayState[k]);
+function initCharts() {
+  const shared = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: '#1f2530' }, ticks: { color: '#666', font: { size: 10 } } },
+      y: { grid: { color: '#1f2530' }, ticks: { color: '#666', font: { size: 10 } } }
+    }
   };
-  $('dis').append(b);
-  disEls[k] = b;
-});
 
-/* ---------- Custom Canvas Telemetry Chart ---------- */
-const chart = $('chart');
-const cx = chart.getContext('2d');
-function drawChart(currentRound) {
-  const w = chart.clientWidth, h = chart.clientHeight, dpr = Math.min(devicePixelRatio, 2);
-  if (chart.width !== Math.round(w * dpr)) {
-    chart.width = Math.round(w * dpr);
-    chart.height = Math.round(h * dpr);
-  }
-  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  cx.clearRect(0, 0, w, h);
-
-  // Background grid lines
-  cx.strokeStyle = '#d3e8e7';
-  cx.lineWidth = 1;
-  for (const y of [0.2, 0.5, 0.85]) {
-    cx.beginPath();
-    cx.moveTo(0, h * y);
-    cx.lineTo(w, h * y);
-    cx.stroke();
-  }
-
-  const hist = simulationData.history;
-  const maxIdx = Math.min(hist.length - 1, Math.max(0, Math.floor(currentRound)));
-
-  // Lagging Baseline Trace (Grey/Teal ghost)
-  cx.strokeStyle = '#9dbcbc';
-  cx.lineWidth = 1.2;
-  cx.setLineDash([3, 3]);
-  cx.beginPath();
-  for (let i = 0; i <= hist.length - 1; i++) {
-    const x = (i / (hist.length - 1)) * (w - 12);
-    const baseAcc = 0.18 + 0.35 * (1 - Math.exp(-i * 0.22));
-    const y = h * (0.85 - baseAcc * 0.7);
-    if (i === 0) cx.moveTo(x, y); else cx.lineTo(x, y);
-  }
-  cx.stroke();
-  cx.setLineDash([]);
-
-  // Active Agentic Curve (Crisp Coral Trace)
-  cx.strokeStyle = '#ff5a3c';
-  cx.lineWidth = 1.8;
-  cx.beginPath();
-  for (let i = 0; i <= maxIdx; i++) {
-    const x = (i / (hist.length - 1)) * (w - 12);
-    const acc = hist[i].accuracy;
-    const y = h * (0.85 - acc * 0.7);
-    if (i === 0) cx.moveTo(x, y); else cx.lineTo(x, y);
-  }
-  cx.stroke();
-
-  // Head dot
-  if (maxIdx >= 0) {
-    const headX = (maxIdx / (hist.length - 1)) * (w - 12);
-    const headAcc = hist[maxIdx].accuracy;
-    const headY = h * (0.85 - headAcc * 0.7);
-    cx.fillStyle = '#ff5a3c';
-    cx.beginPath();
-    cx.arc(headX, headY, 3.5, 0, Math.PI * 2);
-    cx.fill();
-  }
-}
-
-/* ---------- Resize Handler ---------- */
-let W = 1, H_ = 1;
-function resize() {
-  W = innerWidth; H_ = innerHeight;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-  renderer.setSize(W, H_, false);
-  camera.aspect = W / H_;
-  camera.updateProjectionMatrix();
-  leaders.setAttribute('viewBox', `0 0 ${W} ${H_}`);
-}
-addEventListener('resize', resize);
-resize();
-
-/* ---------- Interactive Orbit & Scrubber Controls ---------- */
-let playRound = 1, playing = true, orbitX = 0, orbitY = 0, orbitXs = 0, orbitYs = 0, drag = null, scrub = false;
-let targetCameraPos = new THREE.Vector3(0, 4.5, 14.5);
-let targetLookAt = new THREE.Vector3(0, 0, 0);
-
-function switchView(viewName) {
-  currentView = viewName;
-  for (const k in asmEls) asmEls[k].classList.toggle('on', k === viewName);
-  $('iso').innerText = `ISOLATE · ${viewName}`;
-
-  if (viewName === 'HERO') {
-    targetCameraPos.set(0, 4.5, 14.5);
-    targetLookAt.set(0, 0, 0);
-  } else if (viewName === 'CORE') {
-    targetCameraPos.set(0, 1.8, 5.5);
-    targetLookAt.set(0, 0.2, 0);
-  } else if (viewName === 'SWARM') {
-    targetCameraPos.set(0, 10.5, 15.5);
-    targetLookAt.set(0, -0.5, 0);
-  } else if (viewName === 'EXPLODED') {
-    displayState['EXPLODED'] = true;
-    disEls['EXPLODED'].classList.add('on');
-    targetCameraPos.set(5.5, 6.5, 16.5);
-    targetLookAt.set(0, 0.5, 0);
-  } else if (viewName === 'TOPOLOGY') {
-    targetCameraPos.set(0, 18.0, 0.1);
-    targetLookAt.set(0, 0, 0);
-  }
-}
-
-function isolateClient(cid) {
-  const d = droneNodes[cid];
-  targetLookAt.copy(d.obj.position);
-  targetCameraPos.set(d.obj.position.x * 1.5, d.obj.position.y + 1.2, d.obj.position.z * 1.5);
-  $('iso').innerText = `ISOLATE · CLIENT C${String(cid).padStart(2, '0')}`;
-}
-
-$('play').onclick = () => {
-  playing = !playing;
-  $('pi').setAttribute('d', playing ? 'M2 1h3v10H2zM7 1h3v10H7z' : 'M3 1l8 5-8 5z');
-};
-
-canvas.addEventListener('pointerdown', e => {
-  drag = [e.clientX, e.clientY];
-  canvas.classList.add('drag');
-  canvas.setPointerCapture(e.pointerId);
-});
-canvas.addEventListener('pointermove', e => {
-  if (!drag) return;
-  orbitX -= (e.clientX - drag[0]) * 0.005;
-  orbitY = clamp(orbitY + (e.clientY - drag[1]) * 0.003, -0.85, 0.85);
-  drag = [e.clientX, e.clientY];
-});
-const endDrag = () => { drag = null; canvas.classList.remove('drag'); };
-canvas.addEventListener('pointerup', endDrag);
-canvas.addEventListener('pointercancel', endDrag);
-
-const rail = $('rail');
-const railX = e => {
-  const r = rail.getBoundingClientRect();
-  const frac = clamp((e.clientX - r.left) / r.width, 0, 0.999);
-  playRound = 1 + frac * (simulationData.rounds - 1);
-};
-rail.addEventListener('pointerdown', e => { scrub = true; rail.setPointerCapture(e.pointerId); railX(e); });
-rail.addEventListener('pointermove', e => { if (scrub) railX(e); });
-rail.addEventListener('pointerup', () => scrub = false);
-rail.addEventListener('pointercancel', () => scrub = false);
-addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); $('play').click(); } });
-
-/* ---------- Render Frame & HUD State Update ---------- */
-const tmpVec = new THREE.Vector3();
-function updateHUD(roundVal) {
-  const rIdx = clamp(Math.floor(roundVal) - 1, 0, simulationData.history.length - 1);
-  const cur = simulationData.history[rIdx];
-
-  // Telemetry Numbers
-  $('accVal').innerText = (cur.accuracy * 100).toFixed(1);
-  $('lossVal').innerText = cur.loss.toFixed(3);
-  $('energyVal').innerText = Math.round(cur.energy_j);
-  $('commMb').innerText = `COMM: ${cur.comm_mb.toFixed(2)} MB`;
-  $('dropVal').innerText = `${cur.n_dropped} IN R${cur.round}`;
-
-  // Top Load Bar
-  const loadPct = clamp(cur.energy_j / 500, 0.08, 1);
-  $('loadv').innerText = `${Math.round(loadPct * 100)}%`;
-  [...$('loadbar').children].forEach((b, i) => {
-    const on = (i / 50) < loadPct;
-    b.style.background = on ? (i > 36 ? 'var(--coral)' : i > 18 ? 'var(--teal)' : 'var(--ink)') : '';
+  accChart = new Chart(document.getElementById('accChart').getContext('2d'), {
+    type: 'line',
+    data: { labels: [], datasets: [{
+      label: 'Test Accuracy (%)',
+      data: [],
+      borderColor: '#4f8ff7',
+      backgroundColor: 'rgba(79,143,247,.08)',
+      tension: .3,
+      fill: true,
+      pointRadius: 3,
+      pointBackgroundColor: '#4f8ff7'
+    }]},
+    options: { ...shared, scales: { ...shared.scales, y: { ...shared.scales.y, min: 0, max: 70 } } }
   });
 
-  // Battery segment gauge (10 cells)
-  const avgBattery = Math.max(0.1, 0.92 - (cur.round / simulationData.rounds) * 0.35);
-  [...$('batt').children].forEach((b, i) => {
-    b.style.background = (i / 10) < avgBattery ? (i < 3 ? 'var(--coral)' : 'var(--aqua)') : '';
+  costChart = new Chart(document.getElementById('costChart').getContext('2d'), {
+    type: 'bar',
+    data: { labels: [], datasets: [{
+      label: 'Energy (J)',
+      data: [],
+      backgroundColor: 'rgba(52,211,153,.6)',
+      borderRadius: 3
+    }]},
+    options: shared
   });
+}
 
-  // Fairness Dial SVG
-  const fVal = cur.fairness;
-  $('dialText').textContent = fVal.toFixed(3);
-  const arcLength = 210;
-  const offset = arcLength * (1 - clamp((fVal - 0.2) / 0.8));
-  $('dialProgress').setAttribute('stroke-dashoffset', offset.toFixed(1));
-  $('dialProgress').setAttribute('stroke', fVal > 0.7 ? 'var(--teal)' : 'var(--coral)');
-
-  // Timeline Slider & Log Message
-  const pct = ((roundVal - 1) / (simulationData.rounds - 1)) * 100;
-  $('fill').style.width = `${pct}%`;
-  $('knob').style.left = `${pct}%`;
-  $('tc').innerText = `ROUND ${String(cur.round).padStart(2, '0')} / ${String(simulationData.rounds).padStart(2, '0')}`;
-  $('msg').innerText = cur.thought;
-  $('actionBadge').innerText = `ROUND ${cur.round} · ${cur.selected.length} CLIENTS SELECTED`;
-
-  // Draw chart
-  drawChart(roundVal);
-
-  // Update 30 Edge Nodes in Matrix and 3D
-  const selSet = new Set(cur.selected);
-  for (let i = 0; i < TOTAL_CLIENTS; i++) {
-    const d = droneNodes[i];
-    const isSelected = selSet.has(i);
-    const isDropped = isSelected && (i % 7 === (cur.round % 7));
-
-    d.active = isSelected;
-    d.dropped = isDropped;
-
-    // Beam visibility
-    if (displayState['DATA BEAMS']) {
-      beamLines[i].visible = isSelected;
-      beamLines[i].material.color.setHex(isDropped ? 0xff5a3c : 0x0f9d8a);
-    } else {
-      beamLines[i].visible = false;
-    }
-
-    // Drone 3D halo color
-    d.haloMat.color.setHex(isDropped ? 0xff5a3c : isSelected ? 0x37cdbf : 0x0e3a3d);
-    d.haloMat.emissive.setHex(isDropped ? 0xff3a18 : isSelected ? 0x17b5a6 : 0x000000);
-
-    // Matrix item in HUD
-    const el = $(`dnode-${i}`);
-    if (el) {
-      el.className = 'dev-node' + (isSelected ? (isDropped ? ' dropped' : ' active') : '');
-      const batFill = el.querySelector('i');
-      const curBat = Math.max(10, Math.round((1 - (cur.round * 0.02) - (i % 5) * 0.05) * 100));
-      batFill.style.width = `${curBat}%`;
-      batFill.style.background = curBat < 25 ? 'var(--coral)' : 'var(--teal)';
-    }
-  }
-
-  // Update Projected Floating Labels
-  if (displayState['LABELS']) {
-    const want = LABELS[currentView.toLowerCase()] || LABELS.hero;
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    tagEl.forEach((e, idx) => {
-      const item = want[idx];
-      if (!item || !anchors[item[0]]) {
-        e.d.style.opacity = 0;
-        e.l.setAttribute('opacity', 0);
-        e.c.setAttribute('opacity', 0);
-        return;
-      }
-      if (e.key !== item[1]) {
-        e.key = item[1];
-        e.d.innerHTML = `<b></b>${item[1]}<i>${item[2]}</i>`;
-      }
-      anchors[item[0]].updateWorldMatrix(true, false);
-      tmpVec.setFromMatrixPosition(anchors[item[0]].matrixWorld).project(camera);
-      const px = ((tmpVec.x + 1) / 2) * W;
-      const py = ((1 - tmpVec.y) / 2) * H_;
-
-      const lx = clamp(W / 2 + item[3] * rem + (px - W / 2) * 0.2, 26 * rem, W - 32 * rem);
-      const ly = clamp(H_ / 2 + item[4] * rem, 10 * rem, H_ - 15 * rem);
-      const left = item[3] < 0;
-
-      e.d.style.transform = `translate(${lx - (left ? e.d.offsetWidth : 0)}px, ${ly - 0.5 * rem}px)`;
-      e.d.style.opacity = 1;
-
-      const endX = left ? lx + 0.4 * rem : lx - 0.4 * rem;
-      e.l.setAttribute('x1', px); e.l.setAttribute('y1', py);
-      e.l.setAttribute('x2', endX); e.l.setAttribute('y2', ly);
-      e.l.setAttribute('opacity', 0.85);
-
-      e.c.setAttribute('cx', px); e.c.setAttribute('cy', py);
-      e.c.setAttribute('opacity', 1);
-    });
-  } else {
-    tagEl.forEach(e => {
-      e.d.style.opacity = 0;
-      e.l.setAttribute('opacity', 0);
-      e.c.setAttribute('opacity', 0);
-    });
+function initFleet(n) {
+  const grid = document.getElementById('fleetGrid');
+  grid.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('div');
+    d.className = 'dcard';
+    d.id = `dev-${i}`;
+    d.innerHTML = `
+      <div class="did">C${String(i).padStart(2,'0')}</div>
+      <div class="bbar"><i style="width:100%"></i></div>
+      <div class="dmeta">100% bat</div>`;
+    grid.appendChild(d);
   }
 }
 
-/* ---------- Master Animation Loop ---------- */
-let lastTime = performance.now();
-function animate(now) {
-  const dt = Math.min(0.05, (now - lastTime) / 1000);
-  lastTime = now;
-
-  // Timeline progression
-  if (playing && !scrub) {
-    playRound += dt * 0.85; // ~1.2s per round
-    if (playRound > simulationData.rounds) playRound = 1;
-  }
-
-  // Camera Orbit Smoothing
-  orbitXs += (orbitX - orbitXs) * 0.1;
-  orbitYs += (orbitY - orbitYs) * 0.1;
-
-  const turntable = displayState['TURNTABLE'] ? (now / 1000) * 0.12 : 0;
-  const currentAz = turntable + orbitXs;
-  const currentEl = clamp(0.28 + orbitYs, -0.85, 0.85);
-
-  const camRadius = targetCameraPos.length();
-  camera.position.x = targetLookAt.x + Math.sin(currentAz) * Math.cos(currentEl) * camRadius;
-  camera.position.y = targetLookAt.y + Math.sin(currentEl) * camRadius + targetCameraPos.y * 0.3;
-  camera.position.z = targetLookAt.z + Math.cos(currentAz) * Math.cos(currentEl) * camRadius;
-  camera.lookAt(targetLookAt);
-
-  // 3D Core Machine Rotations
-  const expl = displayState['EXPLODED'] ? 1 : 0;
-  tensorSphere.rotation.y = now * 0.001;
-  tensorSphere.rotation.x = Math.sin(now * 0.0005) * 0.2;
-  innerCore.rotation.y = -now * 0.002;
-
-  gimbalX.rotation.x = now * 0.0012;
-  gimbalY.rotation.y = now * 0.0016;
-  gimbalZ.rotation.z = now * 0.0008;
-
-  // Exploded offsets
-  capTop.position.y = 1.35 + expl * 1.2;
-  capBot.position.y = -1.35 - expl * 1.2;
-  coils.forEach(({ obj, basePos }) => {
-    obj.position.copy(basePos).multiplyScalar(1 + expl * 0.7);
-  });
-
-  // Drone Harmonious Bobbing
-  droneNodes.forEach((d, i) => {
-    const bob = Math.sin((now / 1000) * 1.5 + i * 0.8) * 0.08;
-    const explDist = 1 + expl * 0.45;
-    d.obj.position.x = d.basePos.x * explDist;
-    d.obj.position.y = d.basePos.y + bob;
-    d.obj.position.z = d.basePos.z * explDist;
-
-    // Update laser line end points
-    if (beamLines[i].visible) {
-      const posAttr = beamLines[i].geometry.attributes.position;
-      posAttr.setXYZ(1, d.obj.position.x, d.obj.position.y, d.obj.position.z);
-      posAttr.needsUpdate = true;
-    }
-  });
-
-  // Stage rings slow drift
-  rings.rotation.y = now * 0.00015;
-
-  // Master Render & HUD Call
-  renderer.render(scene, camera);
-  updateHUD(playRound);
-
-  // Runtime clock update
-  const sec = Math.floor(now / 1000);
-  const m = String(Math.floor(sec / 60)).padStart(2, '0');
-  const s = String(sec % 60).padStart(2, '0');
-  $('rt').innerText = `00:${m}:${s}`;
-
-  requestAnimationFrame(animate);
-}
-
-document.fonts.ready.then(() => {
-  requestAnimationFrame(animate);
-});
-
-/* ---------- Live API Simulator Execution ---------- */
-window.runLiveSimulation = async function() {
-  const btn = $('btnRun');
+async function runSimulation() {
+  const btn = document.getElementById('runBtn');
   btn.disabled = true;
-  btn.innerText = 'EXECUTING REACT AGENT...';
-  $('st').innerHTML = '<span class="dot hot"></span>OPTIMIZING';
-  $('mm').innerText = 'TRAINING IN PROGRESS';
-  $('ms').innerText = 'AUTONOMOUS RE-ACT LOOPS RUNNING ON FAST NUCES CLUSTER';
+  btn.textContent = 'Running...';
+  document.getElementById('statusBadge').textContent = '● Training';
+  document.getElementById('statusBadge').style.color = 'var(--amber)';
+  document.getElementById('termStatus').textContent = 'Executing ReAct cycles...';
 
-  const ctrl = $('ctrlSelect').value;
-  const rounds = parseInt($('roundsSelect').value);
+  const payload = {
+    controller: document.getElementById('ctrlSelect').value,
+    rounds: parseInt(document.getElementById('roundsInput').value),
+    per_round: parseInt(document.getElementById('perRoundInput').value),
+    alpha: parseFloat(document.getElementById('alphaInput').value),
+    enable_g1: document.getElementById('gap1').checked,
+    enable_g2: document.getElementById('gap2').checked,
+    enable_g3: document.getElementById('gap3').checked
+  };
+
+  const ctrlNames = { agentic: 'Agentic FL', fedcs: 'FedCS', random: 'FedAvg' };
+  document.getElementById('mCtrl').textContent = ctrlNames[payload.controller];
+
+  const term = document.getElementById('termBody');
+  term.innerHTML = `<div class="log-round">═══ ${ctrlNames[payload.controller]} | ${payload.rounds} rounds | ${payload.per_round} clients/round | α=${payload.alpha} ═══</div>`;
+
+  // Reset charts
+  accChart.data.labels = [];
+  accChart.data.datasets[0].data = [];
+  costChart.data.labels = [];
+  costChart.data.datasets[0].data = [];
 
   try {
-    const response = await fetch('/api/simulate', {
+    const res = await fetch('/api/simulate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        controller: ctrl,
-        rounds: rounds,
-        per_round: 8,
-        alpha: 0.1,
-        enable_g1: true,
-        enable_g2: true,
-        enable_g3: true
-      })
+      body: JSON.stringify(payload)
     });
+    const data = await res.json();
 
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = await response.json();
+    let totalDrops = 0;
 
-    // Transform API history into our visualization format
-    simulationData.rounds = data.history.length;
-    simulationData.history = data.history.map(h => ({
-      round: h.round,
-      accuracy: h.accuracy,
-      loss: h.loss,
-      energy_j: h.energy_j,
-      comm_mb: h.comm_mb,
-      n_dropped: h.n_dropped,
-      fairness: h.fairness_index,
-      selected: h.selected,
-      thought: h.trajectory && h.trajectory.thoughts && h.trajectory.thoughts.length > 0 
-        ? h.trajectory.thoughts[0] 
-        : `Round ${h.round} aggregated with ${h.selected.length} clients.`
-    }));
-    simulationData.clients = data.clients;
+    for (let i = 0; i < data.history.length; i++) {
+      const h = data.history[i];
+      await new Promise(r => setTimeout(r, 100));
 
-    $('roundEnd').innerText = `ROUND ${simulationData.rounds}`;
-    playRound = 1;
-    playing = true;
-    $('st').innerHTML = '<span class="dot"></span>ACTIVE';
-    $('mm').innerText = 'OPTIMIZATION COMPLETE';
-    $('ms').innerText = `FINAL ACCURACY: ${(data.summary.final_accuracy * 100).toFixed(2)}% | FAIRNESS: ${data.summary.jains_fairness_index.toFixed(3)}`;
+      totalDrops += h.n_dropped;
+      const acc = (h.accuracy * 100).toFixed(1);
+
+      // Metrics
+      document.getElementById('mAcc').textContent = acc + ' %';
+      document.getElementById('mLoss').textContent = 'Loss: ' + h.loss.toFixed(3);
+      document.getElementById('mEnergy').textContent = h.energy_j.toFixed(1) + ' J';
+      document.getElementById('mComm').textContent = 'Comm: ' + h.comm_mb.toFixed(3) + ' MB';
+      document.getElementById('mDrops').textContent = totalDrops;
+      document.getElementById('mDropRate').textContent = 'This round: ' + h.n_dropped + ' dropped';
+      document.getElementById('mFair').textContent = h.fairness_index.toFixed(3);
+      document.getElementById('mRounds').textContent = `${h.round} / ${data.history.length}`;
+
+      // Charts
+      accChart.data.labels.push('R' + h.round);
+      accChart.data.datasets[0].data.push(parseFloat(acc));
+      accChart.update('none');
+
+      costChart.data.labels.push('R' + h.round);
+      costChart.data.datasets[0].data.push(parseFloat(h.energy_j.toFixed(1)));
+      costChart.update('none');
+
+      // Terminal log
+      const rLine = document.createElement('div');
+      rLine.className = 'log-round';
+      rLine.textContent = `[R${h.round}] Acc: ${acc}% | Selected: [${h.selected.join(',')}] | Drops: ${h.n_dropped} | Fairness: ${h.fairness_index.toFixed(3)}`;
+      term.appendChild(rLine);
+
+      if (h.trajectory && h.trajectory.thoughts) {
+        h.trajectory.thoughts.forEach(t => {
+          const d = document.createElement('div');
+          d.className = t.includes('GUARDRAIL') || t.includes('REPAIR') ? 'log-guard' :
+                         t.includes('TOOL') || t.includes('ACTION') ? 'log-tool' : 'log-thought';
+          d.textContent = '  → ' + t;
+          term.appendChild(d);
+        });
+      }
+      term.scrollTop = term.scrollHeight;
+
+      // Fleet
+      updateFleet(data.clients, h.selected);
+    }
+
+    // Done
+    document.getElementById('statusBadge').textContent = '● Complete';
+    document.getElementById('statusBadge').style.color = 'var(--green)';
+    document.getElementById('termStatus').textContent = 'Simulation finished';
+
+    const done = document.createElement('div');
+    done.className = 'log-round';
+    done.textContent = `═══ DONE | Final Accuracy: ${(data.summary.final_accuracy * 100).toFixed(2)}% | Energy: ${data.summary.total_energy_j.toFixed(1)} J | Fairness: ${data.summary.jains_fairness_index.toFixed(3)} ═══`;
+    term.appendChild(done);
 
   } catch (err) {
-    console.error('Simulation error:', err);
-    $('ms').innerText = `Simulation notice: Using local synthetic engine. (${err.message})`;
+    const e = document.createElement('div');
+    e.style.color = 'var(--red)';
+    e.textContent = 'Error: ' + err.message;
+    term.appendChild(e);
+    document.getElementById('termStatus').textContent = 'Error';
   } finally {
     btn.disabled = false;
-    btn.innerText = 'START FL SIMULATION';
+    btn.textContent = '▶ Start FL Simulation';
   }
-};
-</script>
+}
 
+function updateFleet(clients, selected) {
+  clients.forEach(c => {
+    const el = document.getElementById(`dev-${c.cid}`);
+    if (!el) return;
+    const isSel = selected.includes(c.cid);
+    el.className = 'dcard' + (isSel ? ' sel' : '');
+
+    const pct = Math.max(0, Math.round(c.battery * 100));
+    const fill = el.querySelector('.bbar i');
+    fill.style.width = pct + '%';
+    fill.style.background = pct < 20 ? 'var(--red)' : pct < 50 ? 'var(--amber)' : 'var(--green)';
+
+    el.querySelector('.dmeta').textContent = `${pct}% | ${c.bandwidth_mbps || '?'}M`;
+  });
+}
+</script>
 </body>
 </html>
